@@ -9,7 +9,7 @@ Inspect the user's Claude Code setup and report what makes every request bigger 
 
 Work through these checks. Skip any that cannot be run on this machine, and say so.
 
-1. **MCP servers.** Run `claude mcp list` (or read the `mcpServers` sections of `~/.claude.json`, `.mcp.json` and the project's settings). Every connected server adds its tool descriptions to every request of every session and every subagent. List each server and ask whether it is needed in this project.
+1. **MCP servers.** Run `claude mcp list`, or ask the user to run `/mcp` and paste the list. Do not open configuration files that may hold keys or tokens. Every connected server adds its tool descriptions to every request of every session and every subagent. List each server and ask whether it is needed in this project.
 2. **Always-loaded instructions.** Measure the size of `~/.claude/CLAUDE.md`, the project's `CLAUDE.md` files and any memory index the session loads. Report characters and an estimate of tokens (characters / 3.6). Anything over about 2,000 tokens is paid on every request; suggest moving rarely needed detail into separate files that are read on demand.
 3. **Scheduled and looping agents.** Look for scheduled tasks, cron jobs or scripts that run `claude -p` repeatedly (for example `~/.claude/scheduled-tasks/`, the system scheduler, or shell scripts in the project). Recurring headless runs are a common hidden reason for hitting the limit. List what runs and how often.
 4. **Session size.** List the 10 largest `.jsonl` files under `~/.claude/projects/` with their sizes. Very large files are long sessions whose whole context is re-read on every turn; suggest `/clear` between tasks and `/compact` at natural stopping points.

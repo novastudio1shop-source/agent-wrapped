@@ -1,0 +1,23 @@
+{
+  "name": "agent-wrapped",
+  "displayName": "Agent Wrapped",
+  "description": "Find out what uses up your Claude Code limit. leak-check reviews your setup (connected MCP servers, instruction file sizes, scheduled runs, large sessions, subagent models) and gives fixes. wrapped opens a browser year-in-review of your usage.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Agent Wrapped",
+    "url": "https://github.com/novastudio1shop-source/agent-wrapped"
+  },
+  "homepage": "https://novastudio1shop-source.github.io/agent-wrapped/",
+  "repository": "https://github.com/novastudio1shop-source/agent-wrapped",
+  "license": "MIT",
+  "keywords": [
+    "usage",
+    "tokens",
+    "cost",
+    "rate-limit",
+    "cache",
+    "analytics",
+    "wrapped"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}
