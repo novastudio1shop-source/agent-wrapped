@@ -76,6 +76,11 @@ It runs offline in your browser like the free page, works on any future logs, an
 | Re-reading the same files | Files read three or more times in one session |
 | Top-tier model on subagent work | A what-if: what subagents would have cost on a mid-tier model |
 
+## Write-ups
+
+- [I built a "Wrapped" for Claude Code. It found 6 billion tokens and why I kept hitting my limit](https://dev.to/nova_studio_127963f255de4/i-built-a-wrapped-for-claude-code-it-found-6-billion-tokens-and-why-i-kept-hitting-my-limit-kcf)
+- [Why you keep hitting Claude Code's usage limit: 8 fixes, measured on 6 billion tokens](https://dev.to/nova_studio_127963f255de4/why-you-keep-hitting-claude-codes-usage-limit-8-fixes-measured-on-6-billion-tokens-33ej)
+
 ## Questions
 
 **Is the dollar figure what I paid?** No. On a subscription you pay a flat fee. The figure is what the same tokens cost on the pay-as-you-go API, which is the clearest measure of how hard you used your plan. On the API it is close to your bill.
@@ -88,4 +93,4 @@ It runs offline in your browser like the free page, works on any future logs, an
 
 ---
 
-Agent Wrapped is an independent tool, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Made by Nova Studio. The free page (`index.html`) is MIT licensed.
+Agent Wrapped is an independent tool, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Made by Nova Studio. The free page (`index.html`) and the plugin are MIT licensed. [Privacy](PRIVACY.md).
