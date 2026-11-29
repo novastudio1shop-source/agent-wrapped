@@ -130,6 +130,10 @@ footer a{color:var(--dim)}
 h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 @media print{body{background:#fff;color:#000}.slide,.leak,.stat{border-color:#ccc;background:#fff}.noprint{display:none!important}.dim,.faint{color:#444}details.leak>.body{display:block}}
 
+.paths.easy{margin-top:10px;border:1px solid #3a2a40}
+.copy{flex:none;border:1px solid var(--line);background:transparent;border-radius:7px;padding:1px 8px;font-size:12px;color:var(--dim)}
+.copy:hover{color:var(--text);border-color:var(--dim)}
+
 </style>
 </head>
 <body>
@@ -153,6 +157,12 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
           <div><b>macOS</b><code>~/.claude</code><span class="faint">press ⌘ Shift . in the picker to show hidden folders</span></div>
           <div><b>Windows</b><code>%USERPROFILE%\.claude</code><span class="faint">paste it into the picker's address bar</span></div>
           <div><b>Linux</b><code>~/.claude</code><span class="faint">Ctrl H shows hidden folders</span></div>
+        </div>
+        <div class="paths easy">
+          <div style="display:block;color:var(--text);font-weight:600;padding-bottom:4px">Easiest: open the folder, then drag it onto this page</div>
+          <div><b>macOS</b><code>open ~/.claude</code><button class="copy" data-copy="open ~/.claude">Copy</button><span class="faint">paste into Terminal</span></div>
+          <div><b>Windows</b><code>%USERPROFILE%\.claude</code><button class="copy" data-copy="%USERPROFILE%\.claude">Copy</button><span class="faint">press Win+R, paste, Enter</span></div>
+          <div><b>Linux</b><code>xdg-open ~/.claude</code><button class="copy" data-copy="xdg-open ~/.claude">Copy</button><span class="faint">paste into a terminal</span></div>
         </div>
         <p class="note hidden" id="err" style="border:1px solid #5a2a35;color:#ffb4c2"></p>
       </div>
@@ -975,6 +985,7 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a> ' +
       (window.AW_BUNDLE ? '<a class="btn ghost" href="' + esc(window.AW_BUNDLE) + '" target="_blank" rel="noopener">Report + Limit Saver Kit · $15</a>' +
       '<p class="small dim" style="margin:14px auto 0;max-width:520px">The <b>Limit Saver Kit</b> is the fix itself: subagents on cheaper models, <code>/handoff</code> and <code>/slim</code> commands, a lean CLAUDE.md template and a playbook. Drop it into <code>.claude/</code>.</p>' : '') +
+      '<p class="small" style="margin-top:14px"><a class="dim" href="https://github.com/novastudio1shop-source/agent-wrapped/blob/main/screenshot-report.png" target="_blank" rel="noopener">See what the full report looks like (sample)</a></p>' +
       '<p class="small faint" style="margin-top:12px">One file you download and keep. It runs in your browser like this page; your logs never leave your machine.</p></div>';
     h += '<p class="note">How these are measured: costs use public API list prices per model, including the separate prices for cache writes and cache reads. Tool-result sizes are estimated from their length. The avoidable figure counts 70% of cache-rebuild cost, 60% of oversized-context and fat-result cost, 30% of subagent startup cost and 80% of repeated reads, capped at half your total, because some of each is the unavoidable price of doing the work. The what-if is not included.</p></section>';
     return h;
@@ -1063,6 +1074,12 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       try { analyze(await entriesToFiles(entries)); } catch (x) { fail('Could not read that folder. Try the Choose folder button instead.'); }
     });
     $('sample').onclick = function (e) { e.preventDefault(); render(demo()); };
+    Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute('data-copy');
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () { b.textContent = 'Select it'; });
+      };
+    });
     if (/[?#&]demo\b/.test(location.search + location.hash)) render(demo());
   }
   window.AgentWrapped = { render: render, demo: demo, analyze: analyze };
