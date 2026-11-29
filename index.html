@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Wrapped: your year with Claude Code</title>
+<meta name="description" content="Your year with Claude Code, wrapped. Drop in your local session logs and see your tokens, sessions, models, tools and where your usage limit leaked. Runs entirely in your browser; nothing is uploaded.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta property="og:title" content="Agent Wrapped: your year with Claude Code">
+<meta property="og:description" content="Tokens, sessions, models, tools, and where your usage limit leaked. Runs in your browser. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://novastudio1shop-source.github.io/agent-wrapped/">
+<meta property="og:image" content="https://novastudio1shop-source.github.io/agent-wrapped/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop stop-color='%23ff8a3d'/%3E%3Cstop offset='.55' stop-color='%23ff4d8d'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Cpath d='M14 46 24 18h6l10 28h-6l-2-6H22l-2 6zm10-11h8l-4-12z' fill='url(%23g)'/%3E%3Cpath d='M42 18h5l3 18 3-18h5l-5 28h-6z' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0a0f; --panel:#14141c; --panel2:#1b1b26; --line:#2a2a3a; --text:#f3f1ee; --dim:#a09daa; --faint:#6f6c7a;
+  --a1:#ff8a3d; --a2:#ff4d8d; --a3:#8b5cf6; --good:#4ade80; --warn:#fbbf24;
+  --grad:linear-gradient(100deg,var(--a1),var(--a2) 55%,var(--a3));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dim{color:var(--dim)} .faint{color:var(--faint)} .small{font-size:13px} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.hidden{display:none!important}
+
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;flex-wrap:wrap;gap:10px}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:18px}
+.brand i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--dim)}
+
+.hero{padding:56px 0 26px;text-align:center}
+.hero h1{font-size:clamp(38px,7.2vw,72px);line-height:1.02;letter-spacing:-.04em;margin:0 0 18px;font-weight:850}
+.hero p.lead{font-size:clamp(17px,2.3vw,21px);color:var(--dim);max-width:620px;margin:0 auto 30px}
+
+.drop{border:2px dashed #3a3a50;border-radius:22px;background:var(--panel);padding:34px 22px;text-align:center;transition:.15s border-color,.15s background}
+.drop.over{border-color:var(--a2);background:#1d1420}
+.btn{display:inline-block;border:0;border-radius:14px;padding:14px 24px;font-weight:750;font-size:17px;background:var(--grad);color:#14060a;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+.btn.sm{padding:9px 16px;font-size:14px;border-radius:11px}
+.drop .or{margin:14px 0 0;color:var(--faint);font-size:14px}
+.paths{margin:18px auto 0;max-width:560px;text-align:left;background:var(--panel2);border-radius:14px;padding:14px 16px;font-size:14px}
+.paths div{display:flex;gap:10px;padding:3px 0;align-items:baseline}
+.paths b{width:64px;flex:none;color:var(--dim);font-weight:600}
+.paths code{font-family:ui-monospace,Consolas,monospace;color:var(--text);word-break:break-all}
+
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 0}
+.trust div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:14px;color:var(--dim)}
+.trust b{display:block;color:var(--text);margin-bottom:4px;font-size:15px}
+@media(max-width:640px){.trust{grid-template-columns:1fr}}
+
+.progress{padding:90px 0;text-align:center}
+.bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;max-width:520px;margin:22px auto}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
+
+.slide{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:34px 30px;margin:18px 0;position:relative;overflow:hidden}
+.slide:before{content:"";position:absolute;inset:auto -20% -60% auto;width:70%;height:120%;background:radial-gradient(closest-side,rgba(255,77,141,.13),transparent);pointer-events:none}
+.slide .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:10px}
+.slide h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+.big{font-size:clamp(54px,11vw,112px);font-weight:880;letter-spacing:-.05em;line-height:1}
+.mid{font-size:clamp(34px,6vw,56px);font-weight:850;letter-spacing:-.04em;line-height:1.05}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.row.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:640px){.row,.row.two{grid-template-columns:1fr 1fr}.slide{padding:26px 20px}}
+.stat{background:var(--panel2);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-weight:800}
+.stat span{font-size:13px;color:var(--dim)}
+
+.bars{margin-top:18px;display:grid;gap:9px}
+.bars .b{display:grid;grid-template-columns:minmax(90px,190px) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.bars .b .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .b .t{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bars .b .t i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.bars .b .v{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:110px;margin-top:20px}
+.hours i{display:block;background:#3a3250;border-radius:4px 4px 0 0;min-height:2px}
+.hours i.pk{background:var(--grad)}
+.hlabels{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px}
+
+.split{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:18px 0 10px;gap:2px}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--dim)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--c)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:var(--panel2);border-radius:99px;padding:6px 12px;font-size:14px}
+.chips span em{font-style:normal;color:var(--dim);margin-left:6px}
+
+.sharebox{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:26px;align-items:center}
+@media(max-width:700px){.sharebox{grid-template-columns:1fr}}
+.sharebox canvas{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);display:block}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+.leakhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.leak{border:1px solid var(--line);border-radius:18px;margin-top:12px;background:var(--panel2);overflow:hidden}
+.leak summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:14px;padding:16px 18px;cursor:pointer;align-items:center}
+.leak summary::-webkit-details-marker{display:none}
+.leak summary b{font-size:17px}
+.leak summary .amt{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.leak summary p{margin:3px 0 0;color:var(--dim);font-size:14px;grid-column:1/-1}
+.leak .body{padding:0 18px 18px;border-top:1px solid var(--line)}
+.leak .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--dim);margin-left:8px;vertical-align:middle}
+.fix{background:#12201a;border:1px solid #1f3a2c;border-radius:14px;padding:14px 16px;margin-top:14px}
+.fix h4{margin:0 0 6px;color:var(--good);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.fix ul{margin:0;padding-left:18px} .fix li{margin:5px 0;font-size:14.5px}
+.fix code,.body code{font-family:ui-monospace,Consolas,monospace;background:#0006;border-radius:5px;padding:1px 5px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+th{text-align:left;color:var(--dim);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #22222e;vertical-align:top}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .s{color:var(--faint);font-size:12px;display:block;word-break:break-all}
+.tablewrap{overflow-x:auto}
+
+.lock{position:relative;border:1px solid var(--line);border-radius:18px;margin-top:12px;padding:26px 22px;text-align:center;background:linear-gradient(180deg,#191926,#12121a)}
+.lock h3{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
+.lock ul{display:inline-block;text-align:left;margin:12px 0 18px;padding-left:18px;color:var(--dim);font-size:15px}
+.lock li{margin:4px 0}
+.blurrows{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+
+footer{padding:40px 0 60px;color:var(--faint);font-size:13px;text-align:center}
+footer a{color:var(--dim)}
+.note{background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--dim);margin-top:14px}
+h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
+@media print{body{background:#fff;color:#000}.slide,.leak,.stat{border-color:#ccc;background:#fff}.noprint{display:none!important}.dim,.faint{color:#444}details.leak>.body{display:block}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Agent <i>Wrapped</i></div>
+    <div class="pill">Unofficial · runs offline in your browser</div>
+  </header>
+</div>
+
+<main id="landing">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Your year with Claude Code, <span class="grad">wrapped.</span></h1>
+      <p class="lead">Drop in your local session logs. See your tokens, sessions, models and tools, get a card to share, and find out where your usage limit actually went.</p>
+      <div class="drop" id="drop">
+        <button class="btn" id="choose">Choose your .claude folder</button>
+        <input type="file" id="pick" webkitdirectory multiple class="hidden">
+        <p class="or">or drag the folder onto this page · <a href="#" id="sample">see a sample first</a></p>
+        <div class="paths">
+          <div><b>macOS</b><code>~/.claude</code><span class="faint">press ⌘ Shift . in the picker to show hidden folders</span></div>
+          <div><b>Windows</b><code>%USERPROFILE%\.claude</code><span class="faint">paste it into the picker's address bar</span></div>
+          <div><b>Linux</b><code>~/.claude</code><span class="faint">Ctrl H shows hidden folders</span></div>
+        </div>
+        <p class="note hidden" id="err" style="border:1px solid #5a2a35;color:#ffb4c2"></p>
+      </div>
+      <div class="trust">
+        <div><b>Nothing is uploaded</b>This page is one file with no server behind it. Its security policy blocks every network request, and you can verify that in your browser's Network tab.</div>
+        <div><b>No install, no account</b>No npm, no pip, no API key. Your browser reads the log files Claude Code already keeps on your disk.</div>
+        <div><b>Accurate numbers</b>Counts each model response once, even though the logs repeat it, and prices cache writes and cache reads separately.</div>
+      </div>
+      <p class="small faint" style="margin-top:22px">Your browser will ask to confirm reading the folder. That wording is the browser's; the files are read locally and stay there. Claude Code keeps about 30 days of logs unless you changed <span class="mono">cleanupPeriodDays</span>, so your wrap covers what is on disk.</p>
+    </section>
+  </div>
+</main>
+
+<section id="progress" class="hidden">
+  <div class="wrap progress">
+    <h2 class="mid">Reading your logs…</h2>
+    <div class="bar"><i id="pbar"></i></div>
+    <p class="dim" id="ptext">Starting</p>
+    <p class="small faint">All of this is happening on your machine.</p>
+  </div>
+</section>
+
+<section id="report" class="hidden"></section>
+
+<footer>
+  <div class="wrap">
+    Agent Wrapped is an independent tool, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.<br>
+    Made by Nova Studio · <a href="https://github.com/novastudio1shop-source/agent-wrapped">source and issues</a>
+  </div>
+</footer>
+
+<script>
+window.AW_PRO = false; window.AW_BUY = "https://github.com/novastudio1shop-source/agent-wrapped#get-the-full-report"; window.AW_SITE = "https://novastudio1shop-source.github.io/agent-wrapped/";
+</script>
+<script>
+/* Agent Wrapped — analysis core.
+   Reads Claude Code session logs (JSONL) as streams and builds one summary object.
+   No network, no storage: everything stays in this tab's memory. */
+(function (root) {
+  'use strict';
+
+  // $ per million tokens at API list prices: [input, output, cacheRead].
+  // Cache writes: 5-minute = 1.25 x input, 1-hour = 2 x input.
+  var PRICES = [
+    [/fable-5-2|mythos-5-2/, 8, 40, 0.2],
+    [/fable-5|mythos/, 10, 50, 0.25],
+    [/opus-5-5/, 4, 20, 0.2],
+    [/opus-5|opus-4-[5-9]/, 5, 25, 0.5],
+    [/opus/, 15, 75, 1.5],
+    [/sonnet-5-5/, 2, 10, 0.1],
+    [/sonnet-5/, 2, 10, 0.2],
+    [/sonnet/, 3, 15, 0.3],
+    [/haiku-5/, 0.1, 0.5, 0.01],
+    [/haiku-4/, 1, 5, 0.1],
+    [/haiku/, 0.8, 4, 0.08]
+  ];
+  var priceCache = {};
+  function priceFor(model) {
+    var p = priceCache[model];
+    if (p) return p;
+    p = null;
+    for (var i = 0; i < PRICES.length; i++) {
+      if (PRICES[i][0].test(model)) { p = { i: PRICES[i][1], o: PRICES[i][2], r: PRICES[i][3], known: true }; break; }
+    }
+    if (!p) p = { i: 3, o: 15, r: 0.3, known: false };
+    p.w5 = p.i * 1.25; p.w1 = p.i * 2;
+    priceCache[model] = p;
+    return p;
+  }
+
+  var CHARS_PER_TOKEN = 3.6;        // rough, for tool-result sizes only
+  var FAT_RESULT_TOKENS = 4000;     // a tool result this big is worth flagging
+  var IMAGE_TOKENS = 1500;
+
+  function inc(obj, key, by) { obj[key] = (obj[key] || 0) + (by === undefined ? 1 : by); }
+  function dayKey(d) {
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function baseName(p) {
+    if (!p) return '';
+    var s = String(p).replace(/[\\/]+$/, '');
+    var i = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+    return i >= 0 ? s.slice(i + 1) : s;
+  }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function clip(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+  function resultSize(content) {
+    // returns estimated tokens of a tool_result content
+    if (content == null) return 0;
+    if (typeof content === 'string') return content.length / CHARS_PER_TOKEN;
+    var t = 0;
+    if (Array.isArray(content)) {
+      for (var i = 0; i < content.length; i++) {
+        var b = content[i];
+        if (!b) continue;
+        if (b.type === 'text' && typeof b.text === 'string') t += b.text.length / CHARS_PER_TOKEN;
+        else if (b.type === 'image') t += IMAGE_TOKENS;
+        else if (b.type === 'tool_reference') t += 20;
+        else t += JSON.stringify(b).length / CHARS_PER_TOKEN;
+      }
+    }
+    return t;
+  }
+
+  function toolSummary(name, input) {
+    if (!input || typeof input !== 'object') return '';
+    if (input.file_path) return String(input.file_path);
+    if (input.command) return clip(input.command, 140);
+    if (input.pattern) return clip(input.pattern + (input.path ? '  in ' + input.path : ''), 140);
+    if (input.url) return clip(input.url, 140);
+    if (input.query) return clip(input.query, 140);
+    if (input.description) return clip(input.description, 140);
+    if (input.prompt) return clip(input.prompt, 140);
+    if (input.skill) return String(input.skill);
+    try { return clip(JSON.stringify(input), 140); } catch (e) { return ''; }
+  }
+
+  function firstCommandWord(cmd) {
+    var s = String(cmd || '').trim();
+    // skip leading "cd x &&", env assignments, sudo
+    for (var guard = 0; guard < 4; guard++) {
+      var m = /^(?:cd\s+(?:"[^"]*"|'[^']*'|\S+)\s*(?:&&|;)\s*)/.exec(s) || /^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)/.exec(s) || /^(?:sudo\s+)/.exec(s);
+      if (!m) break;
+      s = s.slice(m[0].length);
+    }
+    var w = /^[^\s|;&<>()]+/.exec(s);
+    if (!w) return '';
+    var word = baseName(w[0]).replace(/\.exe$/i, '').toLowerCase();
+    return word.length > 24 ? '' : word;
+  }
+
+  function createAnalyzer() {
+    var seenMsg = new Set();          // assistant message ids already counted (history is copied on resume)
+    var seenToolUse = new Set();
+    var seenResult = new Set();
+    var seenPrompt = new Set();
+    var sessions = [];                // one per log file
+    var totals = { in: 0, out: 0, read: 0, w5: 0, w1: 0, think: 0, cost: 0, requests: 0, webSearch: 0 };
+    var costParts = { in: 0, out: 0, read: 0, write: 0 };
+    var byModel = {}, byDay = {}, byProject = {}, byEntry = {}, tools = {}, bashWords = {}, filesEdited = {}, exts = {};
+    var hours = new Array(24).fill(0), hoursCost = new Array(24).fill(0), dow = new Array(7).fill(0);
+    var prompts = { count: 0, chars: 0, polite: 0, longest: 0, questions: 0, shout: 0 };
+    var sub = { files: 0, cost: 0, spawnCalls: 0, startupCost: 0, startupTokens: [] };
+    var main = { files: 0, startupCost: 0, startupTokens: [] };
+    var rebuilds = { count: 0, tokens: 0, waste: 0, byKind: { idle5: { n: 0, waste: 0 }, idle60: { n: 0, waste: 0 }, changed: { n: 0, waste: 0 } }, top: [] };
+    var ctxTax = { over150: 0, over300: 0, peak: 0 };
+    var fat = { count: 0, tokens: 0, carry: 0, top: [] };
+    var repeats = { files: 0, extraReads: 0, tokens: 0, cost: 0, top: [] };
+    var dupCmd = { count: 0, top: [] };
+    var errors = { count: 0 };
+    var limitHits = [];
+    var compactions = 0;
+    var timeline = { ts: [], cost: [], sess: [] };
+    var minTs = Infinity, maxTs = -Infinity;
+    var unknownModels = {};
+    var filesRead = 0, bytesRead = 0, linesRead = 0, badLines = 0;
+
+    function pushTop(list, item, key, max) {
+      list.push(item);
+      if (list.length > max * 2) { list.sort(function (a, b) { return b[key] - a[key]; }); list.length = max; }
+    }
+
+    function newFileState(path) {
+      var norm = path.replace(/\\/g, '/');
+      var parts = norm.split('/');
+      var isSub = norm.indexOf('/subagents/') >= 0 || /(^|\/)agent-[^/]+\.jsonl$/.test(norm);
+      var pi = parts.lastIndexOf('projects');
+      var projectDir = pi >= 0 && parts[pi + 1] && parts.length > pi + 2 ? parts[pi + 1] : (parts.length >= 2 ? parts[isSub && parts.length >= 4 ? parts.length - 4 : parts.length - 2] : '');
+      var s = {
+        path: norm, isSub: isSub, projectDir: projectDir, project: '', title: '', id: parts[parts.length - 1].replace(/\.jsonl$/, ''),
+        cost: 0, tokens: 0, requests: 0, first: 0, last: 0, peakCtx: 0, model: '', entry: '', prompts: 0, firstPrompt: '',
+        idx: sessions.length, parentId: isSub && parts.length >= 3 && parts[parts.length - 2] === 'subagents' ? parts[parts.length - 3] : ''
+      };
+      return {
+        s: s, prevTs: 0, prevCtx: 0, reqIdx: 0, toolById: new Map(), pendingFat: [], reads: new Map(), cmds: new Map(),
+        lastPrice: null, sawFirst: false
+      };
+    }
+
+    function settleFat(fs) {
+      for (var i = 0; i < fs.pendingFat.length; i++) {
+        var f = fs.pendingFat[i];
+        var later = Math.max(0, fs.reqIdx - f.reqIdx);
+        var price = fs.lastPrice || priceFor('sonnet');
+        f.later = later;
+        f.carry = f.tokens * later * price.r / 1e6;
+        fat.carry += f.carry;
+        pushTop(fat.top, f, 'carry', 40);
+      }
+      fs.pendingFat = [];
+    }
+
+    function finishFile(fs) {
+      settleFat(fs);
+      var s = fs.s;
+      var price = fs.lastPrice || priceFor('sonnet');
+      fs.reads.forEach(function (v, path) {
+        if (v.n >= 3) {
+          var extraTokens = v.tokens * (v.n - 1) / v.n;
+          repeats.files++; repeats.extraReads += v.n - 1; repeats.tokens += extraTokens;
+          // each extra copy is written to cache once, then re-read on later turns; count the write only (conservative)
+          var c = extraTokens * price.w5 / 1e6;
+          repeats.cost += c;
+          pushTop(repeats.top, { path: path, n: v.n, tokens: extraTokens, cost: c, sess: s.idx }, 'tokens', 25);
+        }
+      });
+      fs.cmds.forEach(function (n, cmd) {
+        if (n >= 4) { dupCmd.count += n - 1; pushTop(dupCmd.top, { cmd: cmd, n: n, sess: s.idx }, 'n', 15); }
+      });
+      if (s.requests > 0 || s.prompts > 0) {
+        sessions.push(s);
+        if (s.isSub) { sub.files++; sub.cost += s.cost; } else main.files++;
+        var proj = s.project || s.projectDir || '(unknown)';
+        var bp = byProject[proj] || (byProject[proj] = { cost: 0, tokens: 0, sessions: 0, requests: 0 });
+        bp.cost += s.cost; bp.tokens += s.tokens; bp.requests += s.requests; if (!s.isSub) bp.sessions++;
+      }
+    }
+
+    function handleAssistant(d, fs) {
+      var m = d.message;
+      if (!m) return;
+      var s = fs.s;
+      var ts = d.timestamp ? Date.parse(d.timestamp) : 0;
+
+      if (d.apiError === 'usage_limit_reached' || (d.quotaLimits && d.quotaLimits.status === 'rejected')) {
+        var key = 'L' + (m.id || d.uuid);
+        if (!seenMsg.has(key)) {
+          seenMsg.add(key);
+          var info = (d.apiErrorParams && d.apiErrorParams.rate_limit_info) || d.quotaLimits || {};
+          limitHits.push({ ts: ts, type: info.rateLimitType || 'limit', resetsAt: info.resetsAt ? info.resetsAt * 1000 : 0, sess: s.idx });
+        }
+        return;
+      }
+      var model = m.model || '';
+      if (!model || model === '<synthetic>') return;
+
+      // tool_use blocks arrive one per line under the same message id: collect them from every line
+      var content = m.content;
+      if (Array.isArray(content)) {
+        for (var i = 0; i < content.length; i++) {
+          var b = content[i];
+          if (!b || b.type !== 'tool_use' || !b.id) continue;
+          var sumry = toolSummary(b.name, b.input);
+          fs.toolById.set(b.id, { name: b.name, summary: sumry, reqIdx: fs.reqIdx + 1, input: b.input });
+          if (seenToolUse.has(b.id)) continue;
+          seenToolUse.add(b.id);
+          var t = tools[b.name] || (tools[b.name] = { calls: 0, resultTokens: 0, errors: 0 });
+          t.calls++;
+          var inp = b.input || {};
+          if (b.name === 'Agent' || b.name === 'Task') sub.spawnCalls++;
+          if ((b.name === 'Edit' || b.name === 'Write' || b.name === 'MultiEdit' || b.name === 'NotebookEdit') && inp.file_path) {
+            var bn = baseName(inp.file_path);
+            inc(filesEdited, bn);
+            var dot = bn.lastIndexOf('.');
+            if (dot > 0) inc(exts, bn.slice(dot + 1).toLowerCase());
+          }
+          if ((b.name === 'Bash' || b.name === 'PowerShell') && inp.command) {
+            var w = firstCommandWord(inp.command);
+            if (w) inc(bashWords, w);
+            var ck = clip(inp.command, 160);
+            fs.cmds.set(ck, (fs.cmds.get(ck) || 0) + 1);
+          }
+        }
+      }
+
+      var id = m.id || d.uuid;
+      if (!id || seenMsg.has(id)) return;
+      var u = m.usage;
+      if (!u) return;
+      seenMsg.add(id);
+
+      var cin = u.input_tokens || 0, cout = u.output_tokens || 0, cread = u.cache_read_input_tokens || 0;
+      var w5 = 0, w1 = 0;
+      if (u.cache_creation && (u.cache_creation.ephemeral_5m_input_tokens != null || u.cache_creation.ephemeral_1h_input_tokens != null)) {
+        w5 = u.cache_creation.ephemeral_5m_input_tokens || 0; w1 = u.cache_creation.ephemeral_1h_input_tokens || 0;
+      } else w5 = u.cache_creation_input_tokens || 0;
+      var think = (u.output_tokens_details && u.output_tokens_details.thinking_tokens) || 0;
+      var ws = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
+      var p = priceFor(model);
+      if (!p.known) inc(unknownModels, model);
+      var cIn = cin * p.i / 1e6, cOut = cout * p.o / 1e6, cRead = cread * p.r / 1e6, cWrite = (w5 * p.w5 + w1 * p.w1) / 1e6;
+      var cost = cIn + cOut + cRead + cWrite + ws * 0.01;
+      var tok = cin + cout + cread + w5 + w1;
+      var ctx = cin + cread + w5 + w1;
+
+      totals.in += cin; totals.out += cout; totals.read += cread; totals.w5 += w5; totals.w1 += w1; totals.think += think;
+      totals.cost += cost; totals.requests++; totals.webSearch += ws;
+      costParts.in += cIn; costParts.out += cOut; costParts.read += cRead; costParts.write += cWrite;
+
+      var bm = byModel[model] || (byModel[model] = { cost: 0, tokens: 0, requests: 0, out: 0, subCost: 0 });
+      bm.cost += cost; bm.tokens += tok; bm.requests++; bm.out += cout; if (s.isSub) bm.subCost += cost;
+      var entry = d.entrypoint || 'unknown';
+      var be = byEntry[entry] || (byEntry[entry] = { cost: 0, requests: 0 });
+      be.cost += cost; be.requests++;
+
+      if (ts) {
+        if (ts < minTs) minTs = ts; if (ts > maxTs) maxTs = ts;
+        var dt = new Date(ts), dk = dayKey(dt);
+        var bd = byDay[dk] || (byDay[dk] = { cost: 0, tokens: 0, requests: 0, out: 0 });
+        bd.cost += cost; bd.tokens += tok; bd.requests++; bd.out += cout;
+        hours[dt.getHours()]++; hoursCost[dt.getHours()] += cost; dow[dt.getDay()]++;
+        timeline.ts.push(ts); timeline.cost.push(cost); timeline.sess.push(s.idx);
+        if (!s.first || ts < s.first) s.first = ts; if (ts > s.last) s.last = ts;
+      }
+
+      // context tax: what it cost to re-read the part of the context above 150k / 300k tokens
+      if (ctx > 150000) ctxTax.over150 += (ctx - 150000) / ctx * (cRead + cWrite + cIn);
+      if (ctx > 300000) ctxTax.over300 += (ctx - 300000) / ctx * (cRead + cWrite + cIn);
+      if (ctx > ctxTax.peak) ctxTax.peak = ctx;
+
+      // startup cost: the first request of every session/subagent pays for system prompt + tools + memory files
+      if (!fs.sawFirst) {
+        fs.sawFirst = true;
+        if (s.isSub) { sub.startupCost += cIn + cRead + cWrite; sub.startupTokens.push(ctx); }
+        else { main.startupCost += cIn + cRead + cWrite; main.startupTokens.push(ctx); }
+      } else if (ts && fs.prevTs) {
+        // cache rebuild: most of the context was written to cache again instead of read from it
+        var written = w5 + w1;
+        var missed = Math.min(written, fs.prevCtx - cread);   // tokens that were in the last request but not served from cache
+        if (fs.prevCtx >= 20000 && cread < 0.5 * fs.prevCtx && ctx >= 0.7 * fs.prevCtx && missed >= 10000) {
+          var gapMin = (ts - fs.prevTs) / 60000;
+          var wr = written ? (w5 * p.w5 + w1 * p.w1) / written : p.w5;
+          var waste = missed * (wr - p.r) / 1e6;
+          written = missed;
+          var kind = gapMin > 60 ? 'idle60' : gapMin > 5 ? 'idle5' : 'changed';
+          rebuilds.count++; rebuilds.tokens += written; rebuilds.waste += waste;
+          rebuilds.byKind[kind].n++; rebuilds.byKind[kind].waste += waste;
+          pushTop(rebuilds.top, { ts: ts, gapMin: gapMin, tokens: written, waste: waste, kind: kind, sess: s.idx, model: model }, 'waste', 30);
+        }
+      }
+      fs.prevTs = ts || fs.prevTs; fs.prevCtx = ctx; fs.reqIdx++; fs.lastPrice = p;
+      s.cost += cost; s.tokens += tok; s.requests++; s.model = model; s.entry = entry;
+      if (ctx > s.peakCtx) s.peakCtx = ctx;
+      if (!s.project && d.cwd) s.project = baseName(d.cwd);
+    }
+
+    function handleUser(d, fs) {
+      var m = d.message;
+      if (!m) return;
+      var s = fs.s;
+      if (!s.project && d.cwd) s.project = baseName(d.cwd);
+      var content = m.content;
+      if (d.isCompactSummary) { compactions++; settleFat(fs); fs.prevCtx = 0; return; }
+      if (Array.isArray(content)) {
+        var hadResult = false;
+        for (var i = 0; i < content.length; i++) {
+          var b = content[i];
+          if (!b || b.type !== 'tool_result') continue;
+          hadResult = true;
+          var tu = fs.toolById.get(b.tool_use_id);
+          var name = tu ? tu.name : 'unknown';
+          var fresh = !seenResult.has(b.tool_use_id);
+          if (!fresh) continue;
+          seenResult.add(b.tool_use_id);
+          var tokens = resultSize(b.content);
+          var t = tools[name] || (tools[name] = { calls: 0, resultTokens: 0, errors: 0 });
+          t.resultTokens += tokens;
+          if (b.is_error) { t.errors++; errors.count++; }
+          if (name === 'Read' && tu && tu.input && tu.input.file_path && !b.is_error) {
+            var r = fs.reads.get(tu.input.file_path) || { n: 0, tokens: 0 };
+            r.n++; r.tokens += tokens; fs.reads.set(tu.input.file_path, r);
+          }
+          if (tokens >= FAT_RESULT_TOKENS) {
+            fat.count++; fat.tokens += tokens;
+            fs.pendingFat.push({ tool: name, summary: tu ? tu.summary : '', tokens: tokens, reqIdx: fs.reqIdx, sess: s.idx, carry: 0, later: 0 });
+          }
+        }
+        if (hadResult) return;
+      }
+      // a prompt typed by a person
+      if (d.isMeta || d.toolUseResult || s.isSub || d.isSidechain) return;
+      if (d.origin && d.origin.kind && d.origin.kind !== 'human') return;
+      var text = '';
+      if (typeof content === 'string') text = content;
+      else if (Array.isArray(content)) {
+        for (var j = 0; j < content.length; j++) if (content[j] && content[j].type === 'text') text += content[j].text + '\n';
+      }
+      text = text.trim();
+      if (!text || text.charAt(0) === '<' || /^\[Request interrupted/.test(text) || /^Caveat:/.test(text)) return;
+      var pid = d.uuid || d.promptId || (d.timestamp + text.slice(0, 40));
+      if (seenPrompt.has(pid)) return;
+      seenPrompt.add(pid);
+      prompts.count++; prompts.chars += text.length; s.prompts++;
+      if (!s.firstPrompt) s.firstPrompt = clip(text, 90);
+      if (text.length > prompts.longest) prompts.longest = text.length;
+      if (/\b(please|thanks|thank you|thx|pls|appreciate)\b/i.test(text)) prompts.polite++;
+      if (text.indexOf('?') >= 0) prompts.questions++;
+      if (text.length > 12 && text === text.toUpperCase() && /[A-Z]{4}/.test(text)) prompts.shout++;
+    }
+
+    function handleLine(line, fs) {
+      if (line.length < 20) return;
+      linesRead++;
+      if (line.charCodeAt(2) === 116 && line.startsWith('{"type":"')) {
+        // bookkeeping records; only titles matter
+        if (line.startsWith('{"type":"custom-title"') || line.startsWith('{"type":"agent-name"')) {
+          try { var t = JSON.parse(line); fs.s.title = t.customTitle || t.agentName || fs.s.title; } catch (e) { }
+        }
+        return;
+      }
+      var d;
+      try { d = JSON.parse(line); } catch (e) { badLines++; return; }
+      if (!d) return;
+      if (d.type === 'assistant') handleAssistant(d, fs);
+      else if (d.type === 'user') handleUser(d, fs);
+    }
+
+    async function addFile(path, file, onBytes) {
+      var fs = newFileState(path);
+      var reader = file.stream().pipeThrough(new TextDecoderStream('utf-8', { fatal: false })).getReader();
+      var buf = '';
+      var sinceReport = 0;
+      for (; ;) {
+        var r = await reader.read();
+        if (r.done) break;
+        var chunk = r.value;
+        sinceReport += chunk.length;
+        buf = buf ? buf + chunk : chunk;
+        var start = 0, nl;
+        while ((nl = buf.indexOf('\n', start)) >= 0) {
+          handleLine(buf.slice(start, nl), fs);
+          start = nl + 1;
+        }
+        buf = start ? buf.slice(start) : buf;
+        if (onBytes && sinceReport > 4e6) { onBytes(sinceReport); sinceReport = 0; }
+      }
+      if (buf) handleLine(buf, fs);
+      if (onBytes && sinceReport) onBytes(sinceReport);
+      finishFile(fs);
+      filesRead++; bytesRead += file.size || 0;
+    }
+
+    function median(a) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
+    function topEntries(obj, n, valueOf) {
+      var arr = Object.keys(obj).map(function (k) { return { key: k, value: valueOf ? valueOf(obj[k]) : obj[k], data: obj[k] }; });
+      arr.sort(function (a, b) { return b.value - a.value; });
+      return n ? arr.slice(0, n) : arr;
+    }
+    var mainById = {};
+    function sessLabel(i) {
+      var s = sessions[i];
+      if (!s) return '';
+      if (s.isSub) {
+        var par = s.parentId && mainById[s.parentId];
+        return 'subagent of ' + (par ? (par.title || par.firstPrompt || par.id.slice(0, 8)) : s.id.slice(0, 14));
+      }
+      return s.title || s.firstPrompt || 'session ' + s.id.slice(0, 8);
+    }
+
+    function finish() {
+      sessions.forEach(function (s) { if (!s.isSub) mainById[s.id] = s; });
+      var days = Object.keys(byDay).sort();
+      // streak
+      var best = 0, cur = 0, prev = null;
+      days.forEach(function (k) {
+        var t = Date.parse(k + 'T12:00:00');
+        cur = prev !== null && Math.round((t - prev) / 86400000) === 1 ? cur + 1 : 1;
+        if (cur > best) best = cur; prev = t;
+      });
+      var busiest = topEntries(byDay, 1, function (v) { return v.cost; })[0] || null;
+      var totalTokens = totals.in + totals.out + totals.read + totals.w5 + totals.w1;
+      var hr = 0; for (var h = 1; h < 24; h++) if (hours[h] > hours[hr]) hr = h;
+      var night = 0, all = 0; for (h = 0; h < 24; h++) { all += hours[h]; if (h < 5) night += hours[h]; }
+      var weekend = dow[0] + dow[6];
+      var mainSessions = sessions.filter(function (s) { return !s.isSub; });
+      var longest = mainSessions.slice().sort(function (a, b) { return b.requests - a.requests; })[0] || null;
+      var priciest = mainSessions.slice().sort(function (a, b) { return b.cost - a.cost; })[0] || null;
+
+      // limit hits: what filled the 5 hours before each one
+      var order = timeline.ts.map(function (_, i) { return i; }).sort(function (a, b) { return timeline.ts[a] - timeline.ts[b]; });
+      var sortedTs = order.map(function (i) { return timeline.ts[i]; });
+      function lowerBound(x) { var lo = 0, hi = sortedTs.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (sortedTs[mid] < x) lo = mid + 1; else hi = mid; } return lo; }
+      limitHits.sort(function (a, b) { return a.ts - b.ts; });
+      var hitsOut = [], seenWall = {};
+      function ownerOf(i) { var s = sessions[i]; if (!s) return null; return s.isSub && s.parentId && mainById[s.parentId] ? mainById[s.parentId] : s; }
+      limitHits.forEach(function (hit) {
+        // one row per limit window: the same wall is usually hit many times before it resets
+        var wall = hit.type + ':' + (hit.resetsAt ? Math.round(hit.resetsAt / 600000) : Math.round(hit.ts / 3600000));
+        if (seenWall[wall]) return;
+        seenWall[wall] = 1;
+        var a = lowerBound(hit.ts - 5 * 3600000), b = lowerBound(hit.ts);
+        var per = {}, total = 0;
+        var proj = {};
+        for (var k = a; k < b; k++) {
+          var idx = order[k], o = ownerOf(timeline.sess[idx]);
+          var lab = o ? (o.isSub ? sessLabel(o.idx) : (o.title || o.firstPrompt || 'session ' + o.id.slice(0, 8))) : 'unknown';
+          inc(per, lab, timeline.cost[idx]); total += timeline.cost[idx];
+          if (o && !proj[lab]) proj[lab] = o.project || o.projectDir || '';
+        }
+        var top = topEntries(per, 4).map(function (e) {
+          return { label: e.key, project: proj[e.key] || '', isSub: false, cost: e.value, share: total ? e.value / total : 0 };
+        });
+        hitsOut.push({ ts: hit.ts, type: hit.type, windowCost: total, top: top });
+      });
+
+      var modelList = topEntries(byModel, 0, function (v) { return v.cost; }).map(function (e) {
+        return { model: e.key, cost: e.data.cost, tokens: e.data.tokens, requests: e.data.requests, subCost: e.data.subCost };
+      });
+      // what subagents would have cost one price tier down (sonnet-class), as a what-if
+      var cheap = priceFor('claude-sonnet-5-5');
+      var subWhatIf = 0;
+      modelList.forEach(function (mm) {
+        var p = priceFor(mm.model);
+        if (p.o > cheap.o && mm.subCost > 0) subWhatIf += mm.subCost * (1 - cheap.o / p.o);
+      });
+
+      function decorate(list, key, n) {
+        return list.slice().sort(function (a, b) { return b[key] - a[key]; }).slice(0, n).map(function (x) {
+          var s = sessions[x.sess] || {};
+          var y = Object.assign({}, x); y.session = sessLabel(x.sess); y.project = s.project || s.projectDir || ''; y.isSub = !!s.isSub;
+          return y;
+        });
+      }
+
+      var toolList = topEntries(tools, 0, function (v) { return v.calls; }).map(function (e) {
+        return { name: e.key, calls: e.data.calls, resultTokens: e.data.resultTokens, errors: e.data.errors };
+      });
+
+      var leaks = [];
+      var subShare = totals.cost ? sub.cost / totals.cost : 0;
+      leaks.push({ id: 'rebuild', title: 'Cache rebuilds', amount: rebuilds.waste, recoverable: rebuilds.waste * 0.7,
+        line: fmt(rebuilds.count) + ' times a session had to re-send its whole context at full write price instead of the cheap cached price.' });
+      leaks.push({ id: 'ctx', title: 'Oversized context', amount: ctxTax.over150, recoverable: ctxTax.over150 * 0.6,
+        line: 'Spend on carrying the part of each conversation above 150k tokens, turn after turn.' });
+      leaks.push({ id: 'fat', title: 'Fat tool results', amount: fat.carry, recoverable: fat.carry * 0.6,
+        line: fmt(fat.count) + ' tool results over ' + fmt(FAT_RESULT_TOKENS) + ' tokens stayed in context and were re-read on every later turn.' });
+      leaks.push({ id: 'startup', title: 'Subagent startup tax', amount: sub.startupCost, recoverable: sub.startupCost * 0.3,
+        line: fmt(sub.files) + ' subagents each paid for their own system prompt, tools and memory before doing any work.' });
+      leaks.push({ id: 'submodel', title: 'Top-tier model on subagent work', amount: subWhatIf, recoverable: 0, whatIf: true,
+        line: 'What subagents would have saved on a mid-tier model. A what-if, since some of that work needs the bigger model.' });
+      leaks.push({ id: 'repeat', title: 'Re-reading the same files', amount: repeats.cost, recoverable: repeats.cost * 0.8,
+        line: fmt(repeats.extraReads) + ' extra reads of files already read 3+ times in the same session.' });
+      leaks.sort(function (a, b) { return (b.whatIf ? 0 : b.amount) - (a.whatIf ? 0 : a.amount); });
+      var recoverable = leaks.reduce(function (a, l) { return a + l.recoverable; }, 0);
+      recoverable = Math.min(recoverable, totals.cost * 0.5);
+
+      return {
+        meta: { files: filesRead, bytes: bytesRead, lines: linesRead, badLines: badLines, from: minTs === Infinity ? 0 : minTs, to: maxTs === -Infinity ? 0 : maxTs, unknownModels: Object.keys(unknownModels) },
+        totals: Object.assign({ tokens: totalTokens }, totals),
+        costParts: costParts,
+        counts: { sessions: mainSessions.length, subagents: sub.files, projects: Object.keys(byProject).length, activeDays: days.length, streak: best, compactions: compactions, toolCalls: toolList.reduce(function (a, t) { return a + t.calls; }, 0), toolErrors: errors.count, limitHits: hitsOut.length },
+        days: days.map(function (k) { return { day: k, cost: byDay[k].cost, tokens: byDay[k].tokens, requests: byDay[k].requests }; }),
+        busiest: busiest ? { day: busiest.key, cost: busiest.data.cost, tokens: busiest.data.tokens, requests: busiest.data.requests } : null,
+        hours: hours, hoursCost: hoursCost, dow: dow, peakHour: hr, nightShare: all ? night / all : 0, weekendShare: all ? weekend / all : 0,
+        models: modelList,
+        projects: topEntries(byProject, 0, function (v) { return v.cost; }).map(function (e) { return { name: e.key, cost: e.data.cost, tokens: e.data.tokens, sessions: e.data.sessions, requests: e.data.requests }; }),
+        entrypoints: topEntries(byEntry, 0, function (v) { return v.cost; }).map(function (e) { return { name: e.key, cost: e.data.cost, requests: e.data.requests }; }),
+        tools: toolList,
+        commands: topEntries(bashWords, 12).map(function (e) { return { name: e.key, n: e.value }; }),
+        filesEdited: topEntries(filesEdited, 10).map(function (e) { return { name: e.key, n: e.value }; }),
+        languages: topEntries(exts, 8).map(function (e) { return { name: e.key, n: e.value }; }),
+        prompts: prompts,
+        longest: longest ? { label: sessLabel(longest.idx), requests: longest.requests, hours: (longest.last - longest.first) / 3600000, cost: longest.cost, project: longest.project || longest.projectDir } : null,
+        priciest: priciest ? { label: sessLabel(priciest.idx), requests: priciest.requests, cost: priciest.cost, project: priciest.project || priciest.projectDir, peakCtx: priciest.peakCtx } : null,
+        cacheHitRate: (totals.read + totals.w5 + totals.w1 + totals.in) ? totals.read / (totals.read + totals.w5 + totals.w1 + totals.in) : 0,
+        sub: { files: sub.files, cost: sub.cost, share: subShare, spawnCalls: sub.spawnCalls, startupCost: sub.startupCost, medianStartup: median(sub.startupTokens), whatIf: subWhatIf },
+        main: { files: main.files, startupCost: main.startupCost, medianStartup: median(main.startupTokens) },
+        leaks: leaks, recoverable: recoverable,
+        rebuilds: { count: rebuilds.count, tokens: rebuilds.tokens, waste: rebuilds.waste, byKind: rebuilds.byKind, top: decorate(rebuilds.top, 'waste', 15) },
+        ctxTax: ctxTax,
+        fat: { count: fat.count, tokens: fat.tokens, carry: fat.carry, top: decorate(fat.top, 'carry', 20) },
+        repeats: { files: repeats.files, extraReads: repeats.extraReads, tokens: repeats.tokens, cost: repeats.cost, top: decorate(repeats.top, 'tokens', 12) },
+        dupCmd: { count: dupCmd.count, top: decorate(dupCmd.top, 'n', 8) },
+        limitHits: hitsOut,
+        sessions: sessions.slice().sort(function (a, b) { return b.cost - a.cost; }).slice(0, 200).map(function (s) {
+          return { label: sessLabel(s.idx), project: s.project || s.projectDir, isSub: s.isSub, cost: s.cost, tokens: s.tokens, requests: s.requests, peakCtx: s.peakCtx, first: s.first, last: s.last, model: s.model, entry: s.entry };
+        })
+      };
+    }
+
+    return { addFile: addFile, finish: finish };
+  }
+
+  root.AgentWrappedCore = { createAnalyzer: createAnalyzer, priceFor: priceFor };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Agent Wrapped — interface. */
+(function () {
+  'use strict';
+  var PRO = !!window.AW_PRO, BUY = window.AW_BUY || '#', SITE = window.AW_SITE || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var R = null; // current result
+  var PROX = {};
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return Math.round(n).toLocaleString('en-US'); }
+  function tok(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 1 : 2) + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'k';
+    return String(Math.round(n));
+  }
+  function usd(n) {
+    if (n >= 1000) return '$' + num(n);
+    if (n >= 100) return '$' + n.toFixed(0);
+    if (n >= 10) return '$' + n.toFixed(1);
+    return '$' + n.toFixed(2);
+  }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function hourLabel(h) { var s = h % 12 === 0 ? 12 : h % 12; return s + (h < 12 ? ' am' : ' pm'); }
+  function dateShort(ts) { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function dayLabel(k) { return new Date(k + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function modelName(m) {
+    var x = /claude-([a-z]+)-(\d+)(?:-(\d+))?/.exec(m);
+    if (!x) return m;
+    return x[1].charAt(0).toUpperCase() + x[1].slice(1) + ' ' + x[2] + (x[3] && x[3].length < 3 ? '.' + x[3] : '');
+  }
+  function toolName(t) {
+    var m = /^mcp__(.+?)__(.+)$/.exec(t);
+    return m ? m[2].replace(/_/g, ' ') + ' (' + m[1].replace(/^claude_ai_/, '').replace(/[_-]/g, ' ') + ')' : t;
+  }
+
+  /* ---------- reading the folder ---------- */
+  function isLog(name) { return /\.jsonl$/i.test(name); }
+
+  async function entriesToFiles(items) {
+    var out = [];
+    async function walk(entry, prefix) {
+      if (entry.isFile) {
+        if (!isLog(entry.name)) return;
+        var f = await new Promise(function (res, rej) { entry.file(res, rej); });
+        out.push({ path: prefix + entry.name, file: f });
+      } else if (entry.isDirectory) {
+        var reader = entry.createReader();
+        for (; ;) {
+          var batch = await new Promise(function (res, rej) { reader.readEntries(res, rej); });
+          if (!batch.length) break;
+          for (var i = 0; i < batch.length; i++) await walk(batch[i], prefix + entry.name + '/');
+        }
+      }
+    }
+    for (var i = 0; i < items.length; i++) await walk(items[i], '');
+    return out;
+  }
+
+  async function analyze(list) {
+    if (!list.length) { fail('No Claude Code logs found in that folder. Pick the folder named <code>.claude</code> or <code>projects</code> inside it; it should contain <code>.jsonl</code> files.'); return; }
+    show('progress');
+    var total = list.reduce(function (a, x) { return a + (x.file.size || 0); }, 0), done = 0;
+    var an = AgentWrappedCore.createAnalyzer();
+    var t0 = performance.now();
+    for (var i = 0; i < list.length; i++) {
+      try {
+        await an.addFile(list[i].path, list[i].file, function (chars) {
+          done += chars;
+          paint(Math.min(done, total), total, i + 1, list.length);
+        });
+      } catch (e) { /* unreadable file: skip it */ }
+      if (i % 20 === 0) paint(Math.min(done, total), total, i + 1, list.length);
+    }
+    var r = an.finish();
+    r.meta.seconds = (performance.now() - t0) / 1000;
+    if (!r.totals.requests) { fail('Those files had no Claude Code usage in them. Pick your <code>.claude</code> folder.'); return; }
+    render(r);
+  }
+  function paint(done, total, i, n) {
+    $('pbar').style.width = (total ? Math.min(100, done / total * 100) : 0).toFixed(1) + '%';
+    $('ptext').textContent = 'Reading session ' + num(i) + ' of ' + num(n) + '  ·  ' + (total / 1e6 > 1000 ? (done / 1e9).toFixed(2) + ' of ' + (total / 1e9).toFixed(2) + ' GB' : Math.round(done / 1e6) + ' of ' + Math.round(total / 1e6) + ' MB');
+  }
+  function fail(html) { show('landing'); var e = $('err'); e.innerHTML = html; e.classList.remove('hidden'); }
+  function show(id) {
+    ['landing', 'progress', 'report'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- persona ---------- */
+  function persona(r) {
+    var top = r.tools[0] ? r.tools[0].name : '';
+    var headless = 0, all = 0;
+    r.entrypoints.forEach(function (e) { all += e.cost; if (/sdk/.test(e.name)) headless += e.cost; });
+    var avgReq = r.counts.sessions ? r.totals.requests / r.counts.sessions : 0;
+    if (r.sub.share > 0.4) return ['The Orchestrator', 'You do not write code. You run a company of agents that writes code. ' + num(r.sub.files) + ' subagents reported to you.'];
+    if (all && headless / all > 0.5) return ['The Automator', 'More than half your usage ran with nobody at the keyboard. Your agents have a schedule. You have a life.'];
+    if (r.nightShare > 0.3) return ['The Night Shift', pct(r.nightShare) + ' of your requests landed between midnight and 5 am. The best commits happen when the house is asleep.'];
+    if (r.ctxTax.peak > 400000) return ['The Marathoner', 'One of your conversations reached ' + tok(r.ctxTax.peak) + ' tokens of context. You do not start over. You keep going.'];
+    if (avgReq < 12 && r.counts.sessions > 30) return ['The Sprinter', num(r.counts.sessions) + ' short, sharp sessions. In, fixed, out.'];
+    if (top === 'Bash' || top === 'PowerShell') return ['The Terminal Native', 'Your agent lives in the shell. ' + num(r.tools[0].calls) + ' commands and counting.'];
+    if (top === 'Read' || top === 'Grep' || top === 'Glob') return ['The Detective', 'Read first, act later. Your agent opened files ' + num(r.tools[0].calls) + ' times before it touched anything.'];
+    if (top === 'Edit' || top === 'Write') return ['The Refactorer', num(r.tools[0].calls) + ' edits. Nothing in your repo is safe from improvement.'];
+    return ['The Builder', 'Steady sessions, steady output. You showed up on ' + r.counts.activeDays + ' days and shipped.'];
+  }
+
+  /* ---------- wrapped slides ---------- */
+  function bars(items, fmt) {
+    var max = items.reduce(function (a, x) { return Math.max(a, x.v); }, 0) || 1;
+    return '<div class="bars">' + items.map(function (x) {
+      return '<div class="b"><span class="n" title="' + esc(x.n) + '">' + esc(x.n) + '</span><span class="t"><i style="width:' + Math.max(1.5, x.v / max * 100).toFixed(1) + '%"></i></span><span class="v">' + fmt(x.v) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function stat(v, label) { return '<div class="stat"><b>' + v + '</b><span>' + label + '</span></div>'; }
+
+  function slides(r) {
+    var p = persona(r), h = [];
+    var range = dateShort(r.meta.from) + ' to ' + dateShort(r.meta.to);
+    var novels = r.totals.out * 0.75 / 90000;
+    h.push('<section class="slide"><div class="k">Your Claude Code, wrapped · ' + esc(range) + '</div>' +
+      '<h2>You and your agents pushed</h2><div class="big grad">' + tok(r.totals.tokens) + '</div><h2>tokens through Claude Code.</h2>' +
+      '<p class="dim">' + tok(r.totals.out) + ' of those were written by the model' + (novels >= 1 ? ', about ' + num(novels) + ' novel' + (novels >= 1.5 ? 's' : '') + ' worth of text' : '') + '. The rest was context read back in, turn after turn.</p>' +
+      '<div class="row">' + stat(num(r.counts.sessions), 'sessions') + stat(num(r.totals.requests), 'model requests') + stat(num(r.counts.projects), 'projects') + '</div></section>');
+
+    var cp = r.costParts, ct = cp.out + cp.read + cp.write + cp.in || 1;
+    h.push('<section class="slide"><div class="k">The bill you did not get</div><h2>At API list prices, that usage is worth</h2><div class="big grad">' + usd(r.totals.cost) + '</div>' +
+      '<div class="split"><i style="width:' + (cp.out / ct * 100) + '%;background:var(--a1)"></i><i style="width:' + (cp.write / ct * 100) + '%;background:var(--a2)"></i><i style="width:' + ((cp.read + cp.in) / ct * 100) + '%;background:var(--a3)"></i></div>' +
+      '<div class="legend"><span style="--c:var(--a1)">Model output ' + usd(cp.out) + '</span><span style="--c:var(--a2)">Writing context to cache ' + usd(cp.write) + '</span><span style="--c:var(--a3)">Re-reading context ' + usd(cp.read + cp.in) + '</span></div>' +
+      '<p class="dim small" style="margin-top:14px">On a subscription you paid a flat fee instead. This is what the same tokens cost on the pay-as-you-go API, so it shows how hard you used your plan. ' + pct((cp.read + cp.write + cp.in) / ct) + ' of it was context, not answers.</p></section>');
+
+    var maxH = Math.max.apply(null, r.hours) || 1;
+    h.push('<section class="slide"><div class="k">Your rhythm</div><h2>Your agent\'s busiest hour is</h2><div class="mid grad">' + hourLabel(r.peakHour) + '</div>' +
+      '<div class="hours">' + r.hours.map(function (v, i) { return '<i class="' + (i === r.peakHour ? 'pk' : '') + '" style="height:' + Math.max(2, v / maxH * 100) + '%" title="' + hourLabel(i) + ': ' + num(v) + ' requests"></i>'; }).join('') + '</div>' +
+      '<div class="hlabels"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>' +
+      '<div class="row">' + stat(num(r.counts.activeDays), 'active days') + stat(num(r.counts.streak), 'day streak') + stat(pct(r.nightShare), 'between midnight and 5 am') + '</div>' +
+      (r.busiest ? '<p class="dim" style="margin-top:16px">Biggest day: <b style="color:var(--text)">' + esc(dayLabel(r.busiest.day)) + '</b>, with ' + tok(r.busiest.tokens) + ' tokens (' + usd(r.busiest.cost) + ').</p>' : '') + '</section>');
+
+    h.push('<section class="slide"><div class="k">Your models</div><h2>Your most used model</h2><div class="mid grad">' + esc(modelName(r.models[0].model)) + '</div>' +
+      bars(r.models.slice(0, 6).map(function (m) { return { n: modelName(m.model), v: m.cost }; }), usd) + '</section>');
+
+    var t0 = r.tools[0];
+    if (t0) {
+      h.push('<section class="slide"><div class="k">Your tools</div><h2>Your agent\'s favorite move</h2><div class="mid grad">' + esc(toolName(t0.name)) + ' × ' + num(t0.calls) + '</div>' +
+        bars(r.tools.slice(0, 7).map(function (t) { return { n: toolName(t.name), v: t.calls }; }), num) +
+        (r.commands.length ? '<div class="k" style="margin-top:22px">Most run commands</div><div class="chips">' + r.commands.slice(0, 10).map(function (c) { return '<span class="mono">' + esc(c.name) + '<em>' + num(c.n) + '</em></span>'; }).join('') + '</div>' : '') +
+        (r.filesEdited.length ? '<div class="k" style="margin-top:22px">Most edited files</div><div class="chips">' + r.filesEdited.slice(0, 6).map(function (c) { return '<span class="mono">' + esc(c.name) + '<em>' + num(c.n) + '</em></span>'; }).join('') + '</div>' : '') +
+        '</section>');
+    }
+
+    var pr = r.prompts;
+    h.push('<section class="slide"><div class="k">You and your agents</div><h2>You typed ' + num(pr.count) + ' prompts. Your agents did the rest.</h2>' +
+      '<div class="row">' + stat(num(r.sub.files), 'subagents launched') + stat(num(r.counts.toolCalls), 'tool calls') + stat(pr.count ? num(r.counts.toolCalls / pr.count) : '0', 'tool calls per prompt') + '</div>' +
+      '<div class="row">' + stat(pr.count ? pct(pr.polite / pr.count) : '0%', 'of prompts said please or thanks') + stat(pr.count ? pct(pr.questions / pr.count) : '0%', 'of prompts were questions') + stat(num(r.counts.limitHits), 'times you hit the usage limit') + '</div>' +
+      (r.longest ? '<p class="dim" style="margin-top:16px">Longest session: <b style="color:var(--text)">' + esc(r.longest.label) + '</b>, ' + num(r.longest.requests) + ' requests' + (r.longest.hours >= 1 ? ' across ' + num(r.longest.hours) + ' hours' : '') + '.</p>' : '') + '</section>');
+
+    h.push('<section class="slide"><div class="k">Your type</div><h2>This year you were</h2><div class="mid grad">' + esc(p[0]) + '</div><p class="dim" style="font-size:18px;max-width:560px">' + esc(p[1]) + '</p></section>');
+
+    h.push('<section class="slide"><div class="k">Share it</div><div class="sharebox"><canvas id="card" width="1080" height="1350"></canvas><div>' +
+      '<h2>Your card</h2><p class="dim">Made in your browser from numbers only. No file names, no prompts, no code.</p>' +
+      '<div class="actions"><button class="btn" id="dl">Download image</button><button class="btn ghost" id="cp">Copy text</button></div>' +
+      '<p class="small faint" id="cpok" style="margin-top:10px"></p></div></div></section>');
+    return h.join('');
+  }
+
+  /* ---------- share card ---------- */
+  function drawCard(r) {
+    var c = $('card'); if (!c) return;
+    var g = c.getContext('2d'), W = c.width, H = c.height, p = persona(r);
+    g.fillStyle = '#0a0a0f'; g.fillRect(0, 0, W, H);
+    var rg = g.createRadialGradient(W * 0.9, H * 0.05, 0, W * 0.9, H * 0.05, W * 0.9);
+    rg.addColorStop(0, 'rgba(255,77,141,.38)'); rg.addColorStop(1, 'rgba(255,77,141,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    rg = g.createRadialGradient(0, H, 0, 0, H, W);
+    rg.addColorStop(0, 'rgba(139,92,246,.34)'); rg.addColorStop(1, 'rgba(139,92,246,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    var F = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    function grad(x, y, w) { var lg = g.createLinearGradient(x, y, x + w, y); lg.addColorStop(0, '#ff8a3d'); lg.addColorStop(0.55, '#ff4d8d'); lg.addColorStop(1, '#8b5cf6'); return lg; }
+    function text(s, x, y, size, weight, color, maxW) {
+      g.font = weight + ' ' + size + 'px ' + F; g.fillStyle = color;
+      if (maxW) { while (g.measureText(s).width > maxW && size > 20) { size -= 2; g.font = weight + ' ' + size + 'px ' + F; } }
+      g.fillText(s, x, y); return g.measureText(s).width;
+    }
+    var X = 80;
+    text('AGENT WRAPPED', X, 120, 30, '800', '#a09daa');
+    text(new Date(r.meta.to).getFullYear() + '  ·  my year with Claude Code', X, 164, 30, '500', '#6f6c7a');
+    g.font = '880 210px ' + F; var big = tok(r.totals.tokens); var bw = g.measureText(big).width;
+    g.fillStyle = grad(X, 0, bw); g.fillText(big, X - 6, 400);
+    text('tokens', X, 470, 54, '750', '#f3f1ee');
+    text('worth ' + usd(r.totals.cost) + ' at API prices', X, 530, 38, '500', '#a09daa');
+
+    var cells = [
+      [num(r.counts.sessions), 'sessions'], [num(r.sub.files), 'subagents'],
+      [num(r.counts.activeDays), 'active days'], [hourLabel(r.peakHour), 'peak hour'],
+      [modelName(r.models[0].model), 'top model'], [r.tools[0] ? toolName(r.tools[0].name).split(' (')[0] : '-', 'top tool']
+    ];
+    var cw = (W - X * 2 - 30) / 2, y0 = 610;
+    cells.forEach(function (cell, i) {
+      var cx = X + (i % 2) * (cw + 30), cy = y0 + Math.floor(i / 2) * 150;
+      g.fillStyle = 'rgba(255,255,255,.055)'; rr(g, cx, cy, cw, 126, 24); g.fill();
+      text(cell[0], cx + 28, cy + 62, 46, '800', '#f3f1ee', cw - 56);
+      text(cell[1], cx + 28, cy + 100, 26, '500', '#a09daa');
+    });
+    var py = y0 + 3 * 150 + 40;
+    text('I AM', X, py + 10, 26, '700', '#a09daa');
+    g.font = '860 78px ' + F; var pw = g.measureText(p[0]).width; var size = 78;
+    while (pw > W - X * 2 && size > 40) { size -= 4; g.font = '860 ' + size + 'px ' + F; pw = g.measureText(p[0]).width; }
+    g.fillStyle = grad(X, 0, pw); g.fillText(p[0], X, py + 96);
+    text(SITE ? SITE.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'Agent Wrapped', X, H - 70, 30, '600', '#a09daa');
+    text('made on my own machine · nothing uploaded', X, H - 116, 24, '500', '#6f6c7a');
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function shareText(r) {
+    var p = persona(r);
+    return 'My Claude Code, wrapped:\n' + tok(r.totals.tokens) + ' tokens (' + usd(r.totals.cost) + ' at API prices)\n' + num(r.counts.sessions) + ' sessions, ' + num(r.sub.files) + ' subagents, ' + num(r.counts.activeDays) + ' active days\nTop model: ' + modelName(r.models[0].model) + '\nI am ' + p[0] + '.\n' + (SITE ? '\nGet yours (runs in your browser, nothing uploaded): ' + SITE : '');
+  }
+
+  /* ---------- leak report ---------- */
+  function table(head, rows) {
+    return '<div class="tablewrap"><table><tr>' + head.map(function (hd) { return '<th' + (hd[1] ? ' class="r"' : '') + '>' + hd[0] + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (row) { return '<tr>' + row.map(function (cell, i) { return '<td' + (head[i][1] ? ' class="r"' : '') + '>' + cell + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+  }
+  function where(x) { return esc(x.session) + '<span class="s">' + esc(x.project) + (x.isSub ? ' · subagent' : '') + '</span>'; }
+  function fix(items) { return '<div class="fix"><h4>How to stop it</h4><ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></div>'; }
+
+  
+  function leakReport(r) {
+    var real = r.leaks.filter(function (l) { return !l.whatIf; }), share = r.totals.cost ? r.recoverable / r.totals.cost : 0;
+    var h = '<section class="slide" id="leaks"><div class="k">The leak report</div><div class="leakhead"><div><h2>About <span class="grad">' + usd(r.recoverable) + '</span> of that was avoidable.</h2>' +
+      '<p class="dim" style="max-width:600px">That is roughly ' + pct(share) + ' of your usage: tokens that bought nothing, and on a subscription, the reason you hit your limit sooner. Six leaks, measured from your own logs.</p></div>' +
+      (PRO ? '<div class="noprint"><button class="btn sm ghost" id="md">Export as Markdown</button> <button class="btn sm ghost" onclick="window.print()">Print / PDF</button></div>' : '') + '</div>';
+    r.leaks.forEach(function (l, i) {
+      var head = '<summary><b>' + (i + 1) + '. ' + esc(l.title) + (l.whatIf ? '<span class="tag">what-if</span>' : '') + '</b><span class="amt">' + usd(l.amount) + '</span><p>' + esc(l.line) + '</p></summary>';
+      if (PRO) h += '<details class="leak"' + (i === 0 ? ' open' : '') + '>' + head + '<div class="body">' + PROX.detail(l.id, r) + '</div></details>';
+      else h += '<div class="leak">' + head.replace('<summary>', '<div class="summary" style="display:grid;grid-template-columns:1fr auto;gap:14px;padding:16px 18px;align-items:center">').replace('</summary>', '</div>') + '</div>';
+    });
+    if (PRO) h += PROX.extra(r);
+    else h += '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
+      '<ul><li>The exact sessions, files and commands behind every number above</li><li>A plain fix list for each leak, written for Claude Code</li>' +
+      '<li>What you were running in the 5 hours before each of your ' + (r.counts.limitHits ? num(r.counts.limitHits) + ' ' : '') + 'limit hits</li><li>Your 40 most expensive sessions, spend by project and by entry point</li><li>Export to Markdown or PDF. Runs offline, forever, on any future logs.</li></ul><br>' +
+      '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a>' +
+      '<p class="small faint" style="margin-top:12px">One file you download and keep. It runs in your browser like this page; your logs never leave your machine.</p></div>';
+    h += '<p class="note">How these are measured: costs use public API list prices per model, including the separate prices for cache writes and cache reads. Tool-result sizes are estimated from their length. The avoidable figure counts 70% of cache-rebuild cost, 60% of oversized-context and fat-result cost, 30% of subagent startup cost and 80% of repeated reads, capped at half your total, because some of each is the unavoidable price of doing the work. The what-if is not included.</p></section>';
+    return h;
+  }
+
+  
+  function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+  function render(r) {
+    R = r;
+    $('report').innerHTML = '<div class="wrap">' + (r.demo ? '<p class="note" style="margin-top:0">This is sample data. <a href="#" id="back">Run it on your own logs</a>.</p>' : '') + slides(r) + leakReport(r) +
+      '<p class="small faint" style="text-align:center">Read ' + num(r.meta.files) + ' log files' + (r.meta.seconds ? ' in ' + r.meta.seconds.toFixed(1) + ' seconds' : '') + '. Nothing left this tab.' +
+      (r.meta.unknownModels && r.meta.unknownModels.length ? ' Unrecognized models priced as Sonnet: ' + esc(r.meta.unknownModels.join(', ')) + '.' : '') + ' <a href="#" id="again">Start over</a></p></div>';
+    show('report');
+    drawCard(r);
+    $('dl').onclick = function () { $('card').toBlob(function (b) { download('agent-wrapped.png', b); }); };
+    $('cp').onclick = function () { var t = shareText(r); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('cpok').textContent = 'Copied.'; }, function () { $('cpok').textContent = t; }); };
+    if ($('md')) $('md').onclick = function () { download('claude-code-leak-report.md', new Blob([PROX.markdown(r)], { type: 'text/markdown' })); };
+    ['back', 'again'].forEach(function (id) { if ($(id)) $(id).onclick = function (e) { e.preventDefault(); show('landing'); }; });
+  }
+
+  /* ---------- sample data ---------- */
+  function demo() {
+    var days = [], t = Date.UTC(2026, 9, 28), i;
+    for (i = 0; i < 30; i++) { var d = new Date(t + i * 86400000); if (d.getUTCDay() !== 0 || i % 3 === 0) days.push({ day: d.toISOString().slice(0, 10), cost: 9 + (i * 37 % 41), tokens: 2.1e7 + (i * 53 % 17) * 4e6, requests: 180 + i * 7 }); }
+    var hours = [22, 9, 4, 2, 1, 3, 14, 60, 140, 260, 310, 280, 190, 240, 330, 350, 300, 210, 150, 120, 160, 140, 90, 48];
+    var S = function (label, project, cost, req, peak, isSub, model) { return { label: label, project: project, isSub: !!isSub, cost: cost, tokens: cost * 1.4e6, requests: req, peakCtx: peak, first: t, last: t + 3e6, model: model || 'claude-opus-5-5', entry: 'cli' }; };
+    var W = function (session, project, isSub) { return { session: session, project: project, isSub: !!isSub }; };
+    return {
+      demo: true,
+      meta: { files: 412, bytes: 6.1e8, lines: 96000, badLines: 0, from: t, to: t + 29 * 86400000, unknownModels: [], seconds: 4.2 },
+      totals: { tokens: 1.184e9, in: 41000, out: 9.6e6, read: 1.118e9, w5: 4.4e7, w1: 1.2e7, think: 2.9e6, cost: 742.3, requests: 9840, webSearch: 31 },
+      costParts: { in: 0.2, out: 192.4, read: 223.6, write: 326.1 },
+      counts: { sessions: 148, subagents: 264, projects: 7, activeDays: days.length, streak: 11, compactions: 9, toolCalls: 21480, toolErrors: 402, limitHits: 6 },
+      days: days, busiest: { day: days[17].day, cost: 71.4, tokens: 1.21e8, requests: 1104 },
+      hours: hours, hoursCost: hours, dow: [220, 1700, 1810, 1650, 1730, 1500, 430], peakHour: 15, nightShare: 0.04, weekendShare: 0.07,
+      models: [{ model: 'claude-opus-5-5', cost: 498.2, tokens: 8.9e8, requests: 7100, subCost: 171.3 }, { model: 'claude-fable-5-2', cost: 201.5, tokens: 1.4e8, requests: 1100, subCost: 22.1 }, { model: 'claude-sonnet-5-5', cost: 38.1, tokens: 1.2e8, requests: 1210, subCost: 30.4 }, { model: 'claude-haiku-5-5', cost: 4.5, tokens: 3.4e7, requests: 430, subCost: 4.5 }],
+      projects: [{ name: 'storefront-api', cost: 312.4, tokens: 4.9e8, sessions: 61, requests: 4100 }, { name: 'mobile-app', cost: 208.9, tokens: 3.3e8, sessions: 38, requests: 2700 }, { name: 'infra', cost: 121.7, tokens: 2.0e8, sessions: 22, requests: 1600 }, { name: 'docs-site', cost: 58.2, tokens: 9.6e7, sessions: 15, requests: 820 }, { name: 'dotfiles', cost: 41.1, tokens: 6.8e7, sessions: 12, requests: 620 }],
+      entrypoints: [{ name: 'cli', cost: 561.2, requests: 7300 }, { name: 'sdk-cli', cost: 131.6, requests: 1900 }, { name: 'claude-vscode', cost: 49.5, requests: 640 }],
+      tools: [{ name: 'Read', calls: 6120, resultTokens: 1.9e7, errors: 71 }, { name: 'Bash', calls: 5230, resultTokens: 7.4e6, errors: 190 }, { name: 'Edit', calls: 4410, resultTokens: 2.1e5, errors: 88 }, { name: 'Grep', calls: 3180, resultTokens: 2.2e6, errors: 20 }, { name: 'Glob', calls: 980, resultTokens: 2.6e5, errors: 2 }, { name: 'Write', calls: 640, resultTokens: 3.1e4, errors: 0 }, { name: 'Agent', calls: 264, resultTokens: 2.4e5, errors: 3 }, { name: 'WebFetch', calls: 212, resultTokens: 8.9e5, errors: 14 }],
+      commands: [{ name: 'git', n: 1420 }, { name: 'npm', n: 980 }, { name: 'pytest', n: 640 }, { name: 'ls', n: 410 }, { name: 'docker', n: 300 }, { name: 'curl', n: 210 }, { name: 'rg', n: 190 }, { name: 'make', n: 150 }],
+      filesEdited: [{ name: 'checkout.ts', n: 214 }, { name: 'schema.prisma', n: 131 }, { name: 'App.tsx', n: 118 }, { name: 'README.md', n: 77 }, { name: 'ci.yml', n: 52 }],
+      languages: [{ name: 'ts', n: 1900 }, { name: 'tsx', n: 870 }, { name: 'py', n: 610 }],
+      prompts: { count: 1312, chars: 248000, polite: 171, longest: 5200, questions: 402, shout: 3 },
+      longest: { label: 'Migrate checkout to the new payments API', requests: 388, hours: 9.4, cost: 39.8, project: 'storefront-api' },
+      priciest: { label: 'Migrate checkout to the new payments API', requests: 388, cost: 39.8, project: 'storefront-api', peakCtx: 412000 },
+      cacheHitRate: 0.95,
+      sub: { files: 264, cost: 228.3, share: 0.31, spawnCalls: 264, startupCost: 24.6, medianStartup: 31200, whatIf: 96.7 },
+      main: { files: 148, startupCost: 19.9, medianStartup: 38400 },
+      leaks: [
+        { id: 'ctx', title: 'Oversized context', amount: 88.4, recoverable: 53, line: 'Spend on carrying the part of each conversation above 150k tokens, turn after turn.' },
+        { id: 'rebuild', title: 'Cache rebuilds', amount: 61.9, recoverable: 43, line: '94 times a session had to re-send its whole context at full write price instead of the cheap cached price.' },
+        { id: 'fat', title: 'Fat tool results', amount: 47.2, recoverable: 28, line: '1,130 tool results over 4000 tokens stayed in context and were re-read on every later turn.' },
+        { id: 'startup', title: 'Subagent startup tax', amount: 24.6, recoverable: 7.4, line: '264 subagents each paid for their own system prompt, tools and memory before doing any work.' },
+        { id: 'repeat', title: 'Re-reading the same files', amount: 12.8, recoverable: 10.2, line: '702 extra reads of files already read 3+ times in the same session.' },
+        { id: 'submodel', title: 'Top-tier model on subagent work', amount: 96.7, recoverable: 0, whatIf: true, line: 'What subagents would have saved on a mid-tier model. A what-if, since some of that work needs the bigger model.' }],
+      recoverable: 141.6,
+      rebuilds: { count: 94, tokens: 1.31e7, waste: 61.9, byKind: { idle5: { n: 31, waste: 17.2 }, idle60: { n: 22, waste: 21.4 }, changed: { n: 41, waste: 23.3 } },
+        top: [Object.assign({ ts: t + 5e8, gapMin: 131, tokens: 402000, waste: 3.1, kind: 'idle60' }, W('Migrate checkout to the new payments API', 'storefront-api')), Object.assign({ ts: t + 9e8, gapMin: 14, tokens: 288000, waste: 2.2, kind: 'idle5' }, W('Fix flaky e2e suite', 'mobile-app')), Object.assign({ ts: t + 1.3e9, gapMin: 0.4, tokens: 251000, waste: 1.9, kind: 'changed' }, W('Terraform module cleanup', 'infra'))] },
+      ctxTax: { over150: 88.4, over300: 19.7, peak: 412000 },
+      fat: { count: 1130, tokens: 1.12e7, carry: 47.2, top: [Object.assign({ tool: 'Read', summary: 'docs/payments-provider-spec.pdf', tokens: 61000, later: 142, carry: 1.73 }, W('Migrate checkout to the new payments API', 'storefront-api')), Object.assign({ tool: 'Bash', summary: 'npm test', tokens: 28400, later: 96, carry: 0.55 }, W('Fix flaky e2e suite', 'mobile-app')), Object.assign({ tool: 'Read', summary: 'package-lock.json', tokens: 44100, later: 51, carry: 0.45 }, W('Upgrade dependencies', 'storefront-api'))] },
+      repeats: { files: 211, extraReads: 702, tokens: 2.0e6, cost: 12.8, top: [Object.assign({ path: 'src/checkout/checkout.ts', n: 14, tokens: 91000, cost: 0.46 }, W('Migrate checkout to the new payments API', 'storefront-api'))] },
+      dupCmd: { count: 310, top: [] },
+      limitHits: [{ ts: t + 6e8, type: 'five_hour', windowCost: 58.2, top: [{ label: 'Migrate checkout to the new payments API', project: 'storefront-api', isSub: false, cost: 31, share: 0.53 }, { label: 'subagent of Migrate checkout to the new payments API', project: 'storefront-api', isSub: true, cost: 12, share: 0.21 }] }],
+      sessions: [S('Migrate checkout to the new payments API', 'storefront-api', 39.8, 388, 412000), S('Fix flaky e2e suite', 'mobile-app', 27.1, 240, 301000), S('Terraform module cleanup', 'infra', 19.4, 171, 262000, false, 'claude-fable-5-2'), S('Upgrade dependencies', 'storefront-api', 14.2, 133, 188000)]
+    };
+  }
+
+  /* ---------- wiring ---------- */
+  function init() {
+    var inp = $('pick'), drop = $('drop');
+    $('choose').onclick = function () { inp.click(); };
+    inp.onchange = function () {
+      var list = [];
+      for (var i = 0; i < inp.files.length; i++) { var f = inp.files[i]; if (isLog(f.name)) list.push({ path: f.webkitRelativePath || f.name, file: f }); }
+      inp.value = '';
+      analyze(list);
+    };
+    ['dragenter', 'dragover'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }); });
+    document.addEventListener('drop', async function (e) {
+      var items = e.dataTransfer && e.dataTransfer.items, entries = [];
+      if (items) for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) entries.push(en); }
+      if (!entries.length) return;
+      $('err').classList.add('hidden');
+      try { analyze(await entriesToFiles(entries)); } catch (x) { fail('Could not read that folder. Try the Choose folder button instead.'); }
+    });
+    $('sample').onclick = function (e) { e.preventDefault(); render(demo()); };
+    if (/[?#&]demo\b/.test(location.search + location.hash)) render(demo());
+  }
+  window.AgentWrapped = { render: render, demo: demo, analyze: analyze };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>

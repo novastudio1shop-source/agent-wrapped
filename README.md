@@ -1,0 +1,80 @@
+# Agent Wrapped
+
+**Your year with Claude Code, wrapped.** Drop in your local session logs and see your tokens, sessions, models, tools and busiest hours, get a card to share, and find out where your usage limit actually went.
+
+**[Open it here → novastudio1shop-source.github.io/agent-wrapped](https://novastudio1shop-source.github.io/agent-wrapped/)** · [see it with sample data](https://novastudio1shop-source.github.io/agent-wrapped/?demo)
+
+![Agent Wrapped with sample data](screenshot-wrapped.png)
+
+## Why this one
+
+- **Nothing is uploaded.** The whole tool is one HTML file with no server behind it. Its Content-Security-Policy is `default-src 'none'` with `connect-src 'none'`, so the page cannot make a network request even if it wanted to. Open your browser's Network tab and watch: zero requests after the page loads.
+- **No install.** No npm, no pip, no cargo, no API key. Your browser reads the `.jsonl` files Claude Code already keeps in `~/.claude/projects`.
+- **Fast.** It streams the files, so size is not a problem: in testing, 3.4 GB of logs (2,845 files) took about 30 seconds in Chrome.
+- **Counts correctly.** Claude Code writes one model response as several log lines that all repeat the same usage numbers, and copies history into a new file when you resume a session. Summing naively overstates usage several times over. Agent Wrapped counts each response once. It also prices 5-minute cache writes, 1-hour cache writes and cache reads separately, per model.
+
+## How to use it
+
+1. Open the page.
+2. Click **Choose your .claude folder** (or drag the folder onto the page).
+   - macOS: `~/.claude` (press `⌘ Shift .` in the file picker to show hidden folders)
+   - Windows: `%USERPROFILE%\.claude` (paste that into the picker's address bar)
+   - Linux: `~/.claude` (`Ctrl H` shows hidden folders)
+3. Your browser asks you to confirm that the page may read the folder. The files are read locally and stay there.
+
+You can also save `index.html` and open it from your disk with your network unplugged. It works the same.
+
+Claude Code deletes logs older than about 30 days unless you raised `cleanupPeriodDays` in your settings, so the wrap covers whatever is on your disk.
+
+## What you get, free
+
+- Total tokens and what they would cost at API list prices, split into output, cache writes and context re-reads
+- Sessions, subagents, projects, active days, streak, busiest day, hour-by-hour rhythm
+- Models by spend, tools by calls, most-run shell commands, most-edited files
+- Prompts typed, tool calls per prompt, how often you say please, how many times you hit the usage limit
+- Your type (The Orchestrator, The Night Shift, The Marathoner, and others)
+- A share card made in your browser from numbers only: no file names, prompts or code
+- The headline of your **leak report**: how much of your usage was avoidable, and the size of each of the six leaks
+
+![Share card](card.png)
+
+## Get the full report
+
+The free page tells you how big each leak is. **Agent Wrapped Pro** ($9, once) is a second single file that shows exactly where each one is and how to close it:
+
+- the exact sessions, files and commands behind every number
+- a plain fix list for each leak, written for Claude Code
+- what you were running in the five hours before each limit hit
+- your 40 most expensive sessions, spend by project and by entry point (terminal, desktop, headless)
+- export to Markdown or PDF
+
+It runs offline in your browser like the free page, works on any future logs, and is yours to keep.
+
+**Checkout link: coming shortly. Star or watch this repo and it will show up here.**
+
+![The full report, sample data](screenshot-report.png)
+
+## The six leaks it measures
+
+| Leak | What it is |
+|---|---|
+| Oversized context | The cost of carrying the part of a conversation above 150k tokens on every further turn |
+| Cache rebuilds | Times a session had to write its whole context to the cache again, after a pause or a mid-session change |
+| Fat tool results | Tool outputs over 4,000 tokens that then ride along on every later turn |
+| Subagent startup tax | The system prompt, tools and memory each subagent loads before doing any work |
+| Re-reading the same files | Files read three or more times in one session |
+| Top-tier model on subagent work | A what-if: what subagents would have cost on a mid-tier model |
+
+## Questions
+
+**Is the dollar figure what I paid?** No. On a subscription you pay a flat fee. The figure is what the same tokens cost on the pay-as-you-go API, which is the clearest measure of how hard you used your plan. On the API it is close to your bill.
+
+**Which models are priced?** The Claude 3, 4 and 5 families. An unrecognized model is priced as Sonnet and named at the bottom of the report.
+
+**Does it work in Firefox and Safari?** It is tested in Chrome. It uses only the standard folder input and streams, so current Firefox and Safari should work; open an issue if yours does not.
+
+**Found a wrong number?** Open an issue. Do not attach your logs; describe what you saw.
+
+---
+
+Agent Wrapped is an independent tool, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic. Made by Nova Studio. The free page (`index.html`) is MIT licensed.
