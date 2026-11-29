@@ -19,5 +19,8 @@
     "analytics",
     "wrapped"
   ],
-  "icon": "./.claude-plugin/icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/novastudio1shop-source/agent-wrapped/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/novastudio1shop-source/agent-wrapped/issues",
+  "documentationUrl": "https://github.com/novastudio1shop-source/agent-wrapped#or-use-it-inside-claude-code"
 }
