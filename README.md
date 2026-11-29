@@ -4,6 +4,8 @@
 
 **[Open it here → novastudio1shop-source.github.io/agent-wrapped](https://novastudio1shop-source.github.io/agent-wrapped/)** · [see it with sample data](https://novastudio1shop-source.github.io/agent-wrapped/?demo)
 
+Launching on [Product Hunt](https://www.producthunt.com/products/agent-wrapped) on Monday, November 30.
+
 ![Agent Wrapped with sample data](screenshot-wrapped.png)
 
 ## Or use it inside Claude Code
