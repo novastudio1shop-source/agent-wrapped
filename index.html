@@ -136,7 +136,7 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 <div class="wrap">
   <header class="top">
     <div class="brand">Agent <i>Wrapped</i></div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="pill">Unofficial · runs offline in your browser</div><a class="btn sm" href="https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b" target="_blank" rel="noopener">Full leak report · $9</a></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="pill">Unofficial · runs offline in your browser</div><a class="btn sm" href="https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b" target="_blank" rel="noopener">Full leak report · $9</a> <a class="btn sm ghost" href="https://buy.stripe.com/3cI5kFfskgVb7WGdyrbsc0d" target="_blank" rel="noopener">+ Limit Saver Kit · $15</a></div>
   </header>
 </div>
 
@@ -185,7 +185,7 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 </footer>
 
 <script>
-window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b"; window.AW_SITE = "https://novastudio1shop-source.github.io/agent-wrapped/";
+window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b"; window.AW_SITE = "https://novastudio1shop-source.github.io/agent-wrapped/"; window.AW_BUNDLE = "https://buy.stripe.com/3cI5kFfskgVb7WGdyrbsc0d"; window.AW_KIT = "https://buy.stripe.com/cNicN7bc47kBel4gKDbsc0c";
 </script>
 <script>
 /* Agent Wrapped — analysis core.
@@ -968,11 +968,13 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       if (PRO) h += '<details class="leak"' + (i === 0 ? ' open' : '') + '>' + head + '<div class="body">' + PROX.detail(l.id, r) + '</div></details>';
       else h += '<div class="leak">' + head.replace('<summary>', '<div class="summary" style="display:grid;grid-template-columns:1fr auto;gap:14px;padding:16px 18px;align-items:center">').replace('</summary>', '</div>') + '</div>';
     });
-    if (PRO) h += PROX.extra(r);
+    if (PRO) h += PROX.extra(r) + '<div class="lock noprint" style="margin-top:26px"><h3>Now fix them: the Limit Saver Kit</h3><p class="dim" style="max-width:560px;margin:8px auto 16px">Subagents that search, read and run tests on cheaper models, <code>/handoff</code> and <code>/slim</code> commands, a lean CLAUDE.md template and the playbook. Drop it into <code>.claude/</code> and run this report again in two weeks.</p><a class="btn" href="' + esc(window.AW_KIT || BUY) + '" target="_blank" rel="noopener">Get the Limit Saver Kit · $9</a></div>';
     else h += '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
       '<ul><li>The exact sessions, files and commands behind every number above</li><li>A plain fix list for each leak, written for Claude Code</li>' +
       '<li>What you were running in the 5 hours before each of your ' + (r.counts.limitHits ? num(r.counts.limitHits) + ' ' : '') + 'limit hits</li><li>Your 40 most expensive sessions, spend by project and by entry point</li><li>Export to Markdown or PDF. Runs offline, forever, on any future logs.</li></ul><br>' +
-      '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a>' +
+      '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a> ' +
+      '<a class="btn ghost" href="' + esc(window.AW_BUNDLE || BUY) + '" target="_blank" rel="noopener">Report + Limit Saver Kit · $15</a>' +
+      '<p class="small dim" style="margin:14px auto 0;max-width:520px">The <b>Limit Saver Kit</b> is the fix itself: subagents on cheaper models, <code>/handoff</code> and <code>/slim</code> commands, a lean CLAUDE.md template and a playbook. Drop it into <code>.claude/</code>.</p>' +
       '<p class="small faint" style="margin-top:12px">One file you download and keep. It runs in your browser like this page; your logs never leave your machine.</p></div>';
     h += '<p class="note">How these are measured: costs use public API list prices per model, including the separate prices for cache writes and cache reads. Tool-result sizes are estimated from their length. The avoidable figure counts 70% of cache-rebuild cost, 60% of oversized-context and fat-result cost, 30% of subagent startup cost and 80% of repeated reads, capped at half your total, because some of each is the unavoidable price of doing the work. The what-if is not included.</p></section>';
     return h;
