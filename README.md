@@ -65,6 +65,16 @@ It runs offline in your browser like the free page, works on any future logs, an
 
 ![The full report, sample data](screenshot-report.png)
 
+## Limit Saver Kit
+
+The fix that goes with the report: drop-in files for your `.claude/` folder.
+
+- `scout`, `summarizer` and `test-runner` subagents that search, read and run tests on cheaper models and return short answers
+- `/handoff` (write the task state to a file, then `/clear` and carry on small) and `/slim` (what to compact away right now)
+- a lean CLAUDE.md template with output-discipline rules, a settings snippet that keeps a year of logs, and the playbook
+
+**[Limit Saver Kit, $9](https://buy.stripe.com/cNicN7bc47kBel4gKDbsc0c)** · **[Agent Wrapped Pro + Limit Saver Kit, $15](https://buy.stripe.com/3cI5kFfskgVb7WGdyrbsc0d)**
+
 ## The six leaks it measures
 
 | Leak | What it is |
