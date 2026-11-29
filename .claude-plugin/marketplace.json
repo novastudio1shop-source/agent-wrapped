@@ -1,0 +1,12 @@
+{
+  "name": "nova-studio-agent-wrapped",
+  "description": "Agent Wrapped: where your Claude Code usage goes",
+  "owner": { "name": "Nova Studio", "url": "https://github.com/novastudio1shop-source" },
+  "plugins": [
+    {
+      "name": "agent-wrapped",
+      "source": "./",
+      "description": "Check your setup for usage leaks and open your Claude Code year-in-review"
+    }
+  ]
+}

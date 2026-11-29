@@ -6,6 +6,17 @@
 
 ![Agent Wrapped with sample data](screenshot-wrapped.png)
 
+## Or use it inside Claude Code
+
+Install the plugin:
+
+```
+/plugin install agent-wrapped --marketplace novastudio1shop-source/agent-wrapped
+```
+
+- `/agent-wrapped:leak-check`: Claude inspects your setup for what burns your limit fastest (always-loaded MCP servers, big CLAUDE.md and memory files, scheduled `claude -p` loops, oversized sessions, subagents without a cheaper model) and gives you a fix list. Read-only.
+- `/agent-wrapped:wrapped`: opens the browser year-in-review and tells you which folder to pick.
+
 ## Why this one
 
 - **Nothing is uploaded.** The whole tool is one HTML file with no server behind it. Its Content-Security-Policy is `default-src 'none'` with `connect-src 'none'`, so the page cannot make a network request even if it wanted to. Open your browser's Network tab and watch: zero requests after the page loads.
