@@ -38,7 +38,7 @@ Claude Code deletes logs older than about 30 days unless you raised `cleanupPeri
 
 ![Share card](card.png)
 
-## Get the full report
+## Get the full report <a id="get-the-full-report"></a>
 
 The free page tells you how big each leak is. **Agent Wrapped Pro** ($9, once) is a second single file that shows exactly where each one is and how to close it:
 
@@ -50,7 +50,7 @@ The free page tells you how big each leak is. **Agent Wrapped Pro** ($9, once) i
 
 It runs offline in your browser like the free page, works on any future logs, and is yours to keep.
 
-**Checkout link: coming shortly. Star or watch this repo and it will show up here.**
+**[Get Agent Wrapped Pro, $9 →](https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b)** Secure Stripe checkout; the download page opens right after payment.
 
 ![The full report, sample data](screenshot-report.png)
 
