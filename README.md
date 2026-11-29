@@ -90,6 +90,7 @@ The fix that goes with the report: drop-in files for your `.claude/` folder.
 
 - [I built a "Wrapped" for Claude Code. It found 6 billion tokens and why I kept hitting my limit](https://dev.to/nova_studio_127963f255de4/i-built-a-wrapped-for-claude-code-it-found-6-billion-tokens-and-why-i-kept-hitting-my-limit-kcf)
 - [Why you keep hitting Claude Code's usage limit: 8 fixes, measured on 6 billion tokens](https://dev.to/nova_studio_127963f255de4/why-you-keep-hitting-claude-codes-usage-limit-8-fixes-measured-on-6-billion-tokens-33ej)
+- [Run Claude Code subagents on cheaper models: 3 agent files that cut usage](https://dev.to/nova_studio_127963f255de4/run-claude-code-subagents-on-cheaper-models-3-agent-files-that-cut-usage-136o)
 
 ## Questions
 
