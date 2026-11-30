@@ -13,7 +13,8 @@ Launching on [Product Hunt](https://www.producthunt.com/products/agent-wrapped) 
 Install the plugin:
 
 ```
-/plugin install agent-wrapped --marketplace novastudio1shop-source/agent-wrapped
+/plugin marketplace add novastudio1shop-source/agent-wrapped
+/plugin install agent-wrapped@nova-studio-agent-wrapped
 ```
 
 - `/agent-wrapped:leak-check`: Claude inspects your setup for what burns your limit fastest (always-loaded MCP servers, big CLAUDE.md and memory files, scheduled `claude -p` loops, oversized sessions, subagents without a cheaper model) and gives you a fix list. Read-only.

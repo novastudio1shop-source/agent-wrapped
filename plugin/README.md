@@ -8,7 +8,8 @@ Two skills:
 Install:
 
 ```
-/plugin install agent-wrapped --marketplace novastudio1shop-source/agent-wrapped
+/plugin marketplace add novastudio1shop-source/agent-wrapped
+/plugin install agent-wrapped@nova-studio-agent-wrapped
 ```
 
 Project page: https://github.com/novastudio1shop-source/agent-wrapped (MIT).
