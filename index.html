@@ -968,6 +968,15 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
   function fix(items) { return '<div class="fix"><h4>How to stop it</h4><ul>' + items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul></div>'; }
 
   
+  function projectTeaser(r) {
+    var ps = (r.projects || []).filter(function (p) { return p.cost > 0; });
+    if (ps.length < 2 || !r.totals.cost) return '';
+    var top = ps[0], rest = ps.slice(1, 5);
+    var row = function (p, blur) { return '<div class="b' + (blur ? ' blurrows' : '') + '"><span class="n">' + esc(p.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.round(100 * p.cost / top.cost)) + '%"></i></span><span class="v">' + pct(p.cost / r.totals.cost) + '</span></div>'; };
+    return '<h3 class="sec">Which project used the most</h3><p class="dim"><b style="color:var(--text)">' + esc(top.name) + '</b> used ' + pct(top.cost / r.totals.cost) + ' of everything, across ' + num(top.sessions) + ' sessions. You worked in ' + num(Math.max(ps.length, r.counts.projects || 0)) + ' projects in total.</p>' +
+      '<div class="bars">' + row(top, false) + rest.map(function (p) { return row(p, true); }).join('') + '</div>' +
+      (r.counts.limitHits ? '<p class="dim" style="margin-top:14px">You hit the usage limit <b style="color:var(--text)">' + num(r.counts.limitHits) + '</b> times. The full report shows which sessions and projects used each of those 5-hour windows.</p>' : '');
+  }
   function leakReport(r) {
     var real = r.leaks.filter(function (l) { return !l.whatIf; }), share = r.totals.cost ? r.recoverable / r.totals.cost : 0;
     var h = '<section class="slide" id="leaks"><div class="k">The leak report</div><div class="leakhead"><div><h2>About <span class="grad">' + usd(r.recoverable) + '</span> of that was avoidable.</h2>' +
@@ -979,7 +988,7 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       else h += '<div class="leak">' + head.replace('<summary>', '<div class="summary" style="display:grid;grid-template-columns:1fr auto;gap:14px;padding:16px 18px;align-items:center">').replace('</summary>', '</div>') + '</div>';
     });
     if (PRO) h += PROX.extra(r) + (!window.AW_KIT ? '' : '<div class="lock noprint" style="margin-top:26px"><h3>Now fix them: the Limit Saver Kit</h3><p class="dim" style="max-width:560px;margin:8px auto 16px">Subagents that search, read and run tests on cheaper models, <code>/handoff</code> and <code>/slim</code> commands, a lean CLAUDE.md template and the playbook. Drop it into <code>.claude/</code> and run this report again in two weeks.</p><a class="btn" href="' + esc(window.AW_KIT || BUY) + '" target="_blank" rel="noopener">Get the Limit Saver Kit · $9</a></div>');
-    else h += '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
+    else h += projectTeaser(r) + '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
       '<ul><li>The exact sessions, files and commands behind every number above</li><li>A plain fix list for each leak, written for Claude Code</li>' +
       '<li>What you were running in the 5 hours before each of your ' + (r.counts.limitHits ? num(r.counts.limitHits) + ' ' : '') + 'limit hits</li><li>Your 40 most expensive sessions, spend by project and by entry point</li><li>Export to Markdown or PDF. Runs offline, forever, on any future logs.</li></ul><br>' +
       '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a> ' +
