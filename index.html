@@ -903,6 +903,9 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
     h.push('<section class="slide"><div class="k">Share it</div><div class="sharebox"><canvas id="card" width="1080" height="1350"></canvas><div>' +
       '<h2>Your card</h2><p class="dim">Made in your browser from numbers only. No file names, no prompts, no code.</p>' +
       '<div class="actions"><button class="btn" id="dl">Download image</button><button class="btn ghost" id="cp">Copy text</button></div>' +
+      '<div class="actions"><a class="btn ghost sm" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent(shareText(r)) + '">Post on X</a>' +
+      '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://bsky.app/intent/compose?text=' + encodeURIComponent(shareText(r)) + '">Post on Bluesky</a></div>' +
+      '<p class="small faint" style="margin-top:8px">Opens a ready-written post in a new tab; nothing is sent until you press Post there. Download the image first if you want to attach your card.</p>' +
       '<p class="small faint" id="cpok" style="margin-top:10px"></p></div></div></section>');
     return h.join('');
   }
