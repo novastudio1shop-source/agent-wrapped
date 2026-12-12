@@ -1,7 +1,7 @@
 {
   "name": "agent-wrapped",
   "displayName": "Agent Wrapped",
-  "description": "Find out what uses up your Claude Code limit. leak-check reviews your setup (connected MCP servers, instruction file sizes, scheduled runs, large sessions, subagent models) and gives fixes. wrapped opens a browser year-in-review of your usage.",
+  "description": "Find out what uses up your Claude Code limit. leak-check reviews your setup (connected tool servers, instruction file sizes, scheduled runs, large sessions, models for delegated tasks) and gives fixes. wrapped opens a browser year-in-review of your usage.",
   "version": "1.0.0",
   "author": {
     "name": "Agent Wrapped",
