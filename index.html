@@ -980,6 +980,28 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       '<div class="bars">' + row(top, false) + rest.map(function (p) { return row(p, true); }).join('') + '</div>' +
       (r.counts.limitHits ? '<p class="dim" style="margin-top:14px">You hit the usage limit <b style="color:var(--text)">' + num(r.counts.limitHits) + '</b> times. The full report shows which sessions and projects used each of those 5-hour windows.</p>' : '');
   }
+  function shareUnlock(r) {
+    var hits = (r.limitHits || []).slice(-3).reverse(), body, title;
+    if (hits.length) {
+      title = 'What was running before ' + (r.limitHits.length > 3 ? 'your last 3 limit hits' : (hits.length === 1 ? 'your limit hit' : 'your ' + hits.length + ' limit hits'));
+      body = table([['Hit the limit'], ['Used in the 5 h before', 1], ['Biggest consumers']], hits.map(function (hh) {
+        return [esc(new Date(hh.ts).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })), usd(hh.windowCost),
+          hh.top.slice(0, 2).map(function (t) { return pct(t.share) + ' ' + esc(t.label) + (t.project ? ' <span class="faint">(' + esc(t.project) + ')</span>' : ''); }).join('<br>')];
+      }));
+    } else if (r.sessions && r.sessions.length) {
+      title = 'Your 5 most expensive sessions';
+      body = table([['Session'], ['Requests', 1], ['API value', 1]], r.sessions.slice(0, 5).map(function (s) {
+        return [esc(s.label) + (s.project ? '<span class="s">' + esc(s.project) + '</span>' : ''), num(s.requests), usd(s.cost)];
+      }));
+    } else return '';
+    var t = encodeURIComponent(shareText(r));
+    return '<div class="lock noprint" id="unlk-gate" style="margin-top:26px"><h3>Free preview: ' + esc(title.charAt(0).toLowerCase() + title.slice(1)) + '</h3>' +
+      '<p class="dim" style="max-width:560px;margin:8px auto 16px">Share your card and this section opens right here, from the full report. Nothing is posted until you press Post yourself, and nothing leaves this page.</p>' +
+      '<div class="actions" style="justify-content:center"><a class="btn sm unlk-share" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + t + '">Share on X to unlock</a>' +
+      '<a class="btn sm ghost unlk-share" target="_blank" rel="noopener" href="https://bsky.app/intent/compose?text=' + t + '">Share on Bluesky to unlock</a></div></div>' +
+      '<div class="hidden" id="unlk"><h3 class="sec">' + esc(title) + '</h3><p class="dim">From the full report. Subagents are counted with the session that started them.</p>' + body +
+      '<p class="dim" style="margin-top:12px">The full report has this for every limit hit, plus the sessions, files and fixes behind each leak above.</p></div>';
+  }
   function leakReport(r) {
     var real = r.leaks.filter(function (l) { return !l.whatIf; }), share = r.totals.cost ? r.recoverable / r.totals.cost : 0;
     var h = '<section class="slide" id="leaks"><div class="k">The leak report</div><div class="leakhead"><div><h2>About <span class="grad">' + usd(r.recoverable) + '</span> of that was avoidable.</h2>' +
@@ -991,7 +1013,7 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       else h += '<div class="leak">' + head.replace('<summary>', '<div class="summary" style="display:grid;grid-template-columns:1fr auto;gap:14px;padding:16px 18px;align-items:center">').replace('</summary>', '</div>') + '</div>';
     });
     if (PRO) h += PROX.extra(r) + (!window.AW_KIT ? '' : '<div class="lock noprint" style="margin-top:26px"><h3>Now fix them: the Limit Saver Kit</h3><p class="dim" style="max-width:560px;margin:8px auto 16px">Subagents that search, read and run tests on cheaper models, <code>/handoff</code> and <code>/slim</code> commands, a lean CLAUDE.md template and the playbook. Drop it into <code>.claude/</code> and run this report again in two weeks.</p><a class="btn" href="' + esc(window.AW_KIT || BUY) + '" target="_blank" rel="noopener">Get the Limit Saver Kit · $9</a></div>');
-    else h += projectTeaser(r) + '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
+    else h += projectTeaser(r) + shareUnlock(r) + '<div class="lock"><h3>See exactly where each leak is, and how to close it</h3>' +
       '<ul><li>The exact sessions, files and commands behind every number above</li><li>A plain fix list for each leak, written for Claude Code</li>' +
       '<li>What you were running in the 5 hours before each of your ' + (r.counts.limitHits ? num(r.counts.limitHits) + ' ' : '') + 'limit hits</li><li>Your 40 most expensive sessions, spend by project and by entry point</li><li>Export to Markdown or PDF. Runs offline, forever, on any future logs.</li></ul><br>' +
       '<a class="btn" href="' + esc(BUY) + '" target="_blank" rel="noopener">Get the full report · $9 once</a> ' +
@@ -1015,6 +1037,7 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
     drawCard(r);
     $('dl').onclick = function () { $('card').toBlob(function (b) { download('agent-wrapped.png', b); }); };
     $('cp').onclick = function () { var t = shareText(r); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('cpok').textContent = 'Copied.'; }, function () { $('cpok').textContent = t; }); };
+    [].forEach.call(document.querySelectorAll('.unlk-share'), function (a) { a.addEventListener('click', function () { if ($('unlk')) { $('unlk').classList.remove('hidden'); $('unlk-gate').classList.add('hidden'); } }); });
     if ($('md')) $('md').onclick = function () { download('claude-code-leak-report.md', new Blob([PROX.markdown(r)], { type: 'text/markdown' })); };
     ['back', 'again'].forEach(function (id) { if ($(id)) $(id).onclick = function (e) { e.preventDefault(); show('landing'); }; });
   }
