@@ -4,13 +4,13 @@
 
 **[Open it here → novastudio1shop-source.github.io/agent-wrapped](https://novastudio1shop-source.github.io/agent-wrapped/)** · [see it with sample data](https://novastudio1shop-source.github.io/agent-wrapped/?demo)
 
-Launching on [Product Hunt](https://www.producthunt.com/products/agent-wrapped) on Monday, November 30.
+Now in Anthropic's official **[Claude plugin directory](https://claude.ai/customize/plugins/id/cba12c23-6e55-4275-8710-5aa9c744c720%40anthropic-plugin-directory?via=directory)** (Claude Code, Cowork and the Claude apps). Also on [Product Hunt](https://www.producthunt.com/products/agent-wrapped).
 
 ![Agent Wrapped with sample data](screenshot-wrapped.png)
 
 ## Or use it inside Claude Code
 
-Install the plugin:
+Get the plugin from the [Claude plugin directory](https://claude.ai/customize/plugins/id/cba12c23-6e55-4275-8710-5aa9c744c720%40anthropic-plugin-directory?via=directory), or install it from this repo:
 
 ```
 /plugin marketplace add novastudio1shop-source/agent-wrapped
