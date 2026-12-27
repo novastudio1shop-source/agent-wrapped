@@ -205,31 +205,38 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
   'use strict';
 
   // $ per million tokens at API list prices: [input, output, cacheRead].
-  // Cache writes: 5-minute = 1.25 x input, 1-hour = 2 x input.
+  // Cache writes: 5-minute = 1.25 x input, 1-hour = 2 x input. Checked against Anthropic's pricing page 2026-12-26.
+  // (?!\d) keeps a dated id such as fable-5-2026xxxx from matching 5.2.
   var PRICES = [
-    [/fable-5-2|mythos-5-2/, 8, 40, 0.2],
-    [/fable-5|mythos/, 10, 50, 0.25],
-    [/opus-5-5/, 4, 20, 0.2],
-    [/opus-5|opus-4-[5-9]/, 5, 25, 0.5],
+    [/(?:fable|mythos)-5-2(?!\d)/, 8, 40, 0.2],
+    [/(?:fable|mythos)-5-1(?!\d)/, 10, 50, 0.25],
+    [/fable-5|mythos/, 10, 50, 1],
+    [/opus-5-[56](?!\d)/, 4, 20, 0.2],
+    [/opus-5|opus-4-[5-9](?!\d)/, 5, 25, 0.5],
     [/opus/, 15, 75, 1.5],
-    [/sonnet-5-5/, 2, 10, 0.1],
+    [/sonnet-5-[56](?!\d)/, 2, 10, 0.1],
     [/sonnet-5/, 2, 10, 0.2],
     [/sonnet/, 3, 15, 0.3],
     [/haiku-5/, 0.1, 0.5, 0.01],
     [/haiku-4/, 1, 5, 0.1],
     [/haiku/, 0.8, 4, 0.08]
   ];
+  var FAST = /(?:fable|mythos)-5-2(?!\d)|opus-5/;   // fast mode is billed at 2 x the standard price
   var priceCache = {};
-  function priceFor(model) {
-    var p = priceCache[model];
+  // promptTokens = input + cache reads + cache writes of one request (Haiku 5.5 costs 5 x above 100K)
+  function priceFor(model, promptTokens, speed) {
+    var mult = 1;
+    if (/haiku-5/.test(model) && promptTokens > 100000) mult = 5;
+    if (speed === 'fast' && FAST.test(model)) mult = 2;
+    var key = model + '|' + mult;
+    var p = priceCache[key];
     if (p) return p;
-    p = null;
     for (var i = 0; i < PRICES.length; i++) {
-      if (PRICES[i][0].test(model)) { p = { i: PRICES[i][1], o: PRICES[i][2], r: PRICES[i][3], known: true }; break; }
+      if (PRICES[i][0].test(model)) { p = { i: PRICES[i][1] * mult, o: PRICES[i][2] * mult, r: PRICES[i][3] * mult, known: true }; break; }
     }
     if (!p) p = { i: 3, o: 15, r: 0.3, known: false };
     p.w5 = p.i * 1.25; p.w1 = p.i * 2;
-    priceCache[model] = p;
+    priceCache[key] = p;
     return p;
   }
 
@@ -443,12 +450,12 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
       } else w5 = u.cache_creation_input_tokens || 0;
       var think = (u.output_tokens_details && u.output_tokens_details.thinking_tokens) || 0;
       var ws = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
-      var p = priceFor(model);
+      var ctx = cin + cread + w5 + w1;
+      var p = priceFor(model, ctx, u.speed);
       if (!p.known) inc(unknownModels, model);
       var cIn = cin * p.i / 1e6, cOut = cout * p.o / 1e6, cRead = cread * p.r / 1e6, cWrite = (w5 * p.w5 + w1 * p.w1) / 1e6;
       var cost = cIn + cOut + cRead + cWrite + ws * 0.01;
       var tok = cin + cout + cread + w5 + w1;
-      var ctx = cin + cread + w5 + w1;
 
       totals.in += cin; totals.out += cout; totals.read += cread; totals.w5 += w5; totals.w1 += w1; totals.think += think;
       totals.cost += cost; totals.requests++; totals.webSearch += ws;
