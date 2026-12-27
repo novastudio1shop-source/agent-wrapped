@@ -6,6 +6,8 @@
 
 Now in Anthropic's official **[Claude plugin directory](https://claude.ai/customize/plugins/id/cba12c23-6e55-4275-8710-5aa9c744c720%40anthropic-plugin-directory?via=directory)** (Claude Code, Cowork and the Claude apps). Also on [Product Hunt](https://www.producthunt.com/products/agent-wrapped).
 
+**New:** [Did your Claude limit shrink, or did the holiday 2x end?](https://novastudio1shop-source.github.io/agent-wrapped/holiday-limits.html) Compares your own use before, during and after the holiday offer. Free, in your browser.
+
 ![Agent Wrapped with sample data](screenshot-wrapped.png)
 
 ## Or use it inside Claude Code

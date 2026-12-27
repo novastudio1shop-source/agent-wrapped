@@ -147,7 +147,7 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 <main id="landing">
   <div class="wrap">
     <section class="hero">
-      <p id="holiday" class="hidden" style="display:inline-block;margin:0 0 18px;padding:8px 16px;border:1px solid #4a3040;border-radius:14px;background:#1d1420;font-size:14px">Most paid Claude plans count usage at half rate until Jan 3, 4pm PT. See what uses yours before the normal rate comes back.</p>
+      <p id="holiday" class="hidden" style="display:inline-block;margin:0 0 18px;padding:8px 16px;border:1px solid #4a3040;border-radius:14px;background:#1d1420;font-size:14px">Most paid Claude plans count usage at half rate until Jan 3, 4pm PT. See what uses yours before the normal rate comes back. <a href="https://novastudio1shop-source.github.io/agent-wrapped/holiday-limits.html">Will your limit still last?</a></p>
       <h1>Where did your Claude Code <span class="grad">limit</span> go?</h1>
       <p class="lead">Drop in your local session logs and see what used it: oversized context, cache rebuilds, big tool results, subagents, and which project. Plus your year with Claude Code, wrapped, with a card to share.</p>
       <div class="drop" id="drop">
@@ -191,7 +191,7 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 <footer>
   <div class="wrap">
     Agent Wrapped is an independent tool, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.<br>
-    Made by Nova Studio · <a href="https://github.com/novastudio1shop-source/agent-wrapped">source and issues</a>
+    Made by Nova Studio · <a href="https://github.com/novastudio1shop-source/agent-wrapped">source and issues</a> · <a href="https://novastudio1shop-source.github.io/agent-wrapped/holiday-limits.html">Did your limit shrink after January 3?</a>
   </div>
 </footer>
 
@@ -716,6 +716,7 @@ window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1P
         totals: Object.assign({ tokens: totalTokens }, totals),
         costParts: costParts,
         counts: { sessions: mainSessions.length, subagents: sub.files, projects: Object.keys(byProject).length, activeDays: days.length, streak: best, compactions: compactions, toolCalls: toolList.reduce(function (a, t) { return a + t.calls; }, 0), toolErrors: errors.count, limitHits: hitsOut.length },
+        timeline: { ts: timeline.ts, cost: timeline.cost },
         days: days.map(function (k) { return { day: k, cost: byDay[k].cost, tokens: byDay[k].tokens, requests: byDay[k].requests }; }),
         busiest: busiest ? { day: busiest.key, cost: busiest.data.cost, tokens: busiest.data.tokens, requests: busiest.data.requests } : null,
         hours: hours, hoursCost: hoursCost, dow: dow, peakHour: hr, nightShare: all ? night / all : 0, weekendShare: all ? weekend / all : 0,
