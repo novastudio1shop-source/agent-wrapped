@@ -2,7 +2,7 @@
   "name": "agent-wrapped",
   "displayName": "Agent Wrapped",
   "description": "Find out what uses up your Claude Code limit. leak-check reviews your setup (connected tool servers, instruction file sizes, scheduled runs, large sessions, models for delegated tasks) and gives fixes. limit-change tells you whether your limit shrank or your usage grew. wrapped gives you a year in review from your local session logs.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "Agent Wrapped",
     "url": "https://github.com/novastudio1shop-source/agent-wrapped"

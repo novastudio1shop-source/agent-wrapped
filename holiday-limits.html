@@ -174,7 +174,7 @@ td,th{font-size:15px}th,th.r{white-space:normal;vertical-align:bottom}td:first-c
     <h2>What if I'm doing less and still hit the limit sooner?</h2>
     <p>Then the end of the offer doesn't explain it. Before you report it, check what these logs can't show: chats on claude.ai and in the apps, and Claude Code on other computers. They all draw on the same limits. In Claude Code, <span class="mono">/usage</span> shows your current bars.</p>
     <h2>How does this page weigh usage?</h2>
-    <p>Anthropic doesn't publish the exact formula behind plan limits. This page weighs each response by its API price, so cheap cached tokens count less than fresh ones and small models count less than big ones. Treat the result as a good guide, not as your exact bar.</p>
+    <p>Anthropic doesn't publish the exact formula behind plan limits. This page weighs each response by its API price, so cheap cached tokens count less than fresh ones and small models count less than big ones. One developer <a href="https://dev.to/zzunkie/what-burns-your-claude-code-limit-measuring-each-token-type-separately-2efg" target="_blank" rel="noopener">measured each token type against the weekly meter</a> and found that cached tokens weigh less there than their price suggests, so your bar can differ. Treat the result as a guide, not as your exact bar.</p>
     <h2>Why is there no "before"?</h2>
     <p>Claude Code deletes logs after about 30 days unless you raise <span class="mono">cleanupPeriodDays</span> in your settings. Run this check in the first days of January, while early December is still on your disk.</p>
   </section>
