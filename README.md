@@ -17,7 +17,7 @@ Get the plugin from the [Claude plugin directory](https://claude.ai/customize/pl
 /plugin install agent-wrapped@nova-studio-agent-wrapped
 ```
 
-- `/agent-wrapped:leak-check`: Claude inspects your setup for what burns your limit fastest (always-loaded MCP servers, big CLAUDE.md and memory files, scheduled `claude -p` loops, oversized sessions, subagents without a cheaper model) and gives you a fix list. Read-only.
+- `/agent-wrapped:leak-check`: Claude inspects your setup for what burns your limit fastest (big CLAUDE.md and memory files, MCP servers that load up front, scheduled `claude -p` loops, oversized sessions, runaway multi-agent runs, subagents without a cheaper model) and gives you a fix list. Read-only.
 - `/agent-wrapped:wrapped`: Claude works out your year in review from the logs on your machine and shows it in the chat. Read-only.
 
 ## Why this one
