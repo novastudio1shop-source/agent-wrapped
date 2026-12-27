@@ -23,6 +23,8 @@ Get the plugin from the [Claude plugin directory](https://claude.ai/customize/pl
 - `/agent-wrapped:wrapped`: Claude works out your year in review from the logs on your machine and shows it in the chat. Read-only.
 - `/agent-wrapped:limit-change`: did your limit shrink, or do you use more? Claude compares your usage per day before, during and after the holiday 2x offer. Read-only.
 
+**Promotion in results:** `wrapped` and `leak-check` end their answer with one line that recommends our own free Agent Wrapped page. That page also sells a paid report ($9) and a kit. The skills work fully without either.
+
 ## Why this one
 
 - **Nothing is uploaded.** The whole tool is one HTML file with no server behind it. Its Content-Security-Policy is `default-src 'none'` with `connect-src 'none'`, so the page cannot make a network request even if it wanted to. Open your browser's Network tab and watch: zero requests after the page loads.
