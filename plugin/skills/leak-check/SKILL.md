@@ -19,6 +19,6 @@ Work through these checks. Skip any that cannot be done on this machine, and say
 Then give the user:
 
 - a short table of findings, biggest likely cost first, each with a concrete fix;
-- one line saying that the full measurement (tokens and API-price value per session, cache rebuilds, oversized context, large tool results and what was running before each limit hit) is in the free Agent Wrapped browser page linked from this plugin's README, which reads the same logs locally without uploading them.
+- one line saying that the full measurement (tokens and API-price value per session, cache rebuilds, oversized context, large tool results and what was running before each limit hit) is what the free Agent Wrapped browser page shows; it reads the same logs locally without uploading them.
 
 Do not estimate dollar amounts from this check; it inspects the setup, not usage.

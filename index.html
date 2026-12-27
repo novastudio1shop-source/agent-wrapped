@@ -147,6 +147,7 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 <main id="landing">
   <div class="wrap">
     <section class="hero">
+      <p id="holiday" class="hidden" style="display:inline-block;margin:0 0 18px;padding:8px 16px;border:1px solid #4a3040;border-radius:14px;background:#1d1420;font-size:14px">Most paid Claude plans count usage at half rate until Jan 3, 4pm PT. See what uses yours before the normal rate comes back.</p>
       <h1>Where did your Claude Code <span class="grad">limit</span> go?</h1>
       <p class="lead">Drop in your local session logs and see what used it: oversized context, cache rebuilds, big tool results, subagents, and which project. Plus your year with Claude Code, wrapped, with a card to share.</p>
       <div class="drop" id="drop">
@@ -195,6 +196,8 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 </footer>
 
 <script>
+// Anthropic's holiday 2026 usage offer ends 2027-01-03 16:00 PT; the line hides itself after that.
+if (Date.now() < Date.UTC(2027, 0, 4, 0, 0)) document.getElementById('holiday').classList.remove('hidden');
 window.AW_PRO = false; window.AW_BUY = "https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b"; window.AW_SITE = "https://novastudio1shop-source.github.io/agent-wrapped/"; window.AW_BUNDLE = "https://buy.stripe.com/3cI5kFfskgVb7WGdyrbsc0d"; window.AW_KIT = "https://buy.stripe.com/cNicN7bc47kBel4gKDbsc0c";
 </script>
 <script>
