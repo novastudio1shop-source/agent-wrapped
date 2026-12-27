@@ -82,6 +82,9 @@ header.top{display:flex;justify-content:space-between;align-items:center;padding
 .hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:110px;margin-top:20px}
 .hours i{display:block;background:#3a3250;border-radius:4px 4px 0 0;min-height:2px}
 .hours i.pk{background:var(--grad)}
+.hours.mon{grid-template-columns:repeat(12,1fr)}
+.hlabels.mon{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center}
+.faq{max-width:760px;margin:44px 0 10px}.faq h2{font-size:26px;letter-spacing:-.02em;margin:0 0 14px}.faq h3{font-size:17px;margin:20px 0 4px}.faq p{margin:0;color:var(--dim)}
 .hlabels{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px}
 
 .split{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:18px 0 10px;gap:2px}
@@ -729,7 +732,43 @@ td,th{font-size:15px}th,th.r{white-space:normal;vertical-align:bottom}td:first-c
     return { addFile: addFile, finish: finish };
   }
 
-  root.AgentWrappedCore = { createAnalyzer: createAnalyzer, priceFor: priceFor };
+  // ~/.claude/history.jsonl: one line per prompt typed, kept until the user deletes it (session logs go after about 30 days).
+  // Returns numbers and folder names only; the prompt text is never kept. January shows the year that just ended.
+  function yearFromHistory(text, now) {
+    var rows = [];
+    String(text).split('\n').forEach(function (l) {
+      if (!l) return;
+      try { var o = JSON.parse(l); if (typeof o.timestamp === 'number' && o.timestamp > 0) rows.push({ t: o.timestamp, p: o.project || '' }); } catch (e) { /* cut-off line */ }
+    });
+    if (!rows.length) return null;
+    var nd = new Date(now || Date.now()), year = nd.getFullYear();
+    var inYear = function (y) { return rows.filter(function (r) { return new Date(r.t).getFullYear() === y; }); };
+    var list = nd.getMonth() === 0 ? inYear(year - 1) : [];
+    if (list.length) year--; else list = inYear(year);
+    if (!list.length) return null;
+    var byDay = {}, byProject = {}, months = new Array(12).fill(0), first = Infinity, last = 0, lateMin = -1, lateTs = 0;
+    list.forEach(function (r) {
+      var d = new Date(r.t), min = d.getHours() * 60 + d.getMinutes();
+      inc(byDay, dayKey(d)); months[d.getMonth()]++;
+      if (r.p) inc(byProject, baseName(r.p));
+      if (r.t < first) first = r.t; if (r.t > last) last = r.t;
+      if (d.getHours() < 5 && min > lateMin) { lateMin = min; lateTs = r.t; }
+    });
+    var days = Object.keys(byDay).sort(), best = 0, cur = 0, prev = null, busiest = days[0];
+    days.forEach(function (k) {
+      var t = Date.parse(k + 'T12:00:00');
+      cur = prev !== null && Math.round((t - prev) / 86400000) === 1 ? cur + 1 : 1;
+      if (cur > best) best = cur; prev = t;
+      if (byDay[k] > byDay[busiest]) busiest = k;
+    });
+    return {
+      year: year, prompts: list.length, days: days.length, streak: best, first: first, last: last, months: months, late: lateTs,
+      busiest: { day: busiest, n: byDay[busiest] },
+      projects: Object.keys(byProject).map(function (k) { return { name: k, n: byProject[k] }; }).sort(function (a, b) { return b.n - a.n; })
+    };
+  }
+
+  root.AgentWrappedCore = { createAnalyzer: createAnalyzer, priceFor: priceFor, yearFromHistory: yearFromHistory };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

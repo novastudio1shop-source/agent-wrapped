@@ -1,6 +1,8 @@
-# Agent Wrapped
+# Agent Wrapped: Claude Code Wrapped 2026, in your browser
 
-**Your year with Claude Code, wrapped.** Drop in your local session logs and see your tokens, sessions, models, tools and busiest hours, get a card to share, and find out where your usage limit actually went.
+**Your year with Claude Code, wrapped.** Drop in your `.claude` folder and see your prompts for the whole year, your tokens, sessions, models, tools and busiest hours, get a card to share, and find out where your usage limit actually went. Free, no install, nothing uploaded. Unofficial.
+
+Claude's own recap (Reflect) [leaves out Claude Code sessions that run only on your computer](https://support.claude.com/en/articles/15672559-see-your-monthly-recap). This reads those.
 
 **[Open it here → novastudio1shop-source.github.io/agent-wrapped](https://novastudio1shop-source.github.io/agent-wrapped/)** · [see it with sample data](https://novastudio1shop-source.github.io/agent-wrapped/?demo)
 
@@ -8,7 +10,9 @@ Now in Anthropic's official **[Claude plugin directory](https://claude.ai/custom
 
 **New:** [Did your Claude limit shrink, or did the holiday 2x end?](https://novastudio1shop-source.github.io/agent-wrapped/holiday-limits.html) Compares your own use before, during and after the holiday offer. Free, in your browser.
 
-![Agent Wrapped with sample data](screenshot-wrapped.png)
+![Your whole year of prompts, sample data](screenshot-year.png)
+
+![Tokens and models, sample data](screenshot-wrapped.png)
 
 ## Or use it inside Claude Code
 
@@ -43,10 +47,11 @@ Get the plugin from the [Claude plugin directory](https://claude.ai/customize/pl
 
 You can also save `index.html` and open it from your disk with your network unplugged. It works the same.
 
-Claude Code deletes logs older than about 30 days unless you raised `cleanupPeriodDays` in your settings, so the wrap covers whatever is on your disk.
+Claude Code deletes logs older than about 30 days unless you raised `cleanupPeriodDays` in your settings, so token numbers cover whatever is on your disk. Your prompt history (`history.jsonl`) is kept until you delete it, so prompts, days and streaks cover the whole year.
 
 ## What you get, free
 
+- Your whole year: prompts typed, days, best streak, busiest day, latest night, prompts per month and per folder
 - Total tokens and what they would cost at API list prices, split into output, cache writes and context re-reads
 - Sessions, subagents, projects, active days, streak, busiest day, hour-by-hour rhythm
 - Models by spend, tools by calls, most-run shell commands, most-edited files
