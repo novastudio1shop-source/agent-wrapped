@@ -11,7 +11,7 @@
 <meta property="og:description" content="Compare your own Claude Code use before, during and after the holiday offer. Free, in your browser, nothing uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://novastudio1shop-source.github.io/agent-wrapped/holiday-limits.html">
-<meta property="og:image" content="https://novastudio1shop-source.github.io/agent-wrapped/og.png">
+<meta property="og:image" content="https://novastudio1shop-source.github.io/agent-wrapped/og-limits.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
@@ -137,7 +137,8 @@ h3.sec{margin:34px 0 4px;font-size:22px;letter-spacing:-.01em}
 .hero h1.h{font-size:clamp(32px,5.6vw,54px);line-height:1.06}
 .faq h2{font-size:22px;letter-spacing:-.01em;margin:30px 0 6px}
 .faq p,.faq li{color:#cfccd6}
-td,th{font-size:15px}
+td,th{font-size:15px}th,th.r{white-space:normal;vertical-align:bottom}td:first-child{white-space:nowrap}
+.phone{display:none}@media(max-width:640px){.phone{display:block}td,th{font-size:14px;padding-left:4px;padding-right:4px}}
 </style>
 </head>
 <body>
@@ -152,12 +153,13 @@ td,th{font-size:15px}
     <div class="drop" id="drop">
       <button class="btn" id="choose">Choose your .claude folder</button>
       <input type="file" id="pick" webkitdirectory multiple class="hidden">
-      <p class="or">or drag the folder onto this page</p>
+      <p class="or">or drag the folder onto this page · <a href="#" id="sample">see an example first</a></p>
       <div class="paths">
         <div><b>macOS</b><code>~/.claude</code><span class="faint">⌘ Shift . shows hidden folders</span></div>
         <div><b>Windows</b><code>%USERPROFILE%\.claude</code><span class="faint">paste into the address bar</span></div>
         <div><b>Linux</b><code>~/.claude</code><span class="faint">Ctrl H shows hidden folders</span></div>
       </div>
+      <p class="note phone">On your phone? Your logs are on the computer where you run Claude Code, so open this page there. The example works here.</p>
       <p class="note hidden" id="err" style="border:1px solid #5a2a35;color:#ffb4c2"></p>
       <div id="prog" class="hidden"><div class="bar"><i id="pbar"></i></div><p class="dim small">Reading your logs on this computer…</p></div>
     </div>
@@ -767,7 +769,7 @@ td,th{font-size:15px}
     return ['Your use is about the same as in early December', 'Your bar should fill about as fast as it did then. It feels faster than during the offer, when the same work counted half.'];
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function show(r, now) {
+  function show(r, now, sample) {
     var o = compare(r.timeline, now), v = verdict(o), base = o.before.per || o.during.per || o.after.per || 1;
     function row(n, p, rate) { return '<tr><td>' + n + '</td><td class="r">' + p.days + '</td><td class="r">' + (p.days ? Math.round(100 * p.per / base) : '–') + '</td><td class="r">' + (p.days ? Math.round(100 * p.per * rate / base) : '–') + '</td></tr>'; }
     var last = o.ended ? o.after : o.during, few = o.before.days && last.days && Math.min(last.days, o.before.days) < 3 ? Math.min(last.days, o.before.days) : 0;
@@ -775,12 +777,13 @@ td,th{font-size:15px}
     var top = r.leaks.filter(function (l) { return !l.whatIf && l.amount > 0; }).slice(0, 3).map(function (l) {
       var s = 100 * l.amount / cost; return '<div class="b"><span class="n">' + esc(l.title) + '</span><span class="t"><i style="width:' + Math.min(100, s).toFixed(1) + '%"></i></span><span class="v">' + (s < 1 ? '<1' : Math.round(s)) + '%</span></div>';
     }).join('');
-    $('out').innerHTML = '<div class="slide"><div class="k">Your answer</div><h2>' + v[0] + '</h2><p class="dim">' + v[1] + '</p>' +
-      '<div class="tablewrap"><table><tr><th>Period</th><th class="r">Active days</th><th class="r">Use per day</th><th class="r">As your plan counts it</th></tr>' +
+    $('out').innerHTML = '<div class="slide"><div class="k">' + (sample ? 'Example with made-up numbers, as it could look on January 8' : 'Your answer') + '</div><h2>' + v[0] + '</h2><p class="dim">' + v[1] + '</p>' +
+      '<div class="tablewrap"><table><tr><th>Period</th><th class="r">Active days</th><th class="r">Use per day</th><th class="r">As counted</th></tr>' +
       row('Before Dec 21', o.before, 1) + row('Dec 21 to Jan 3', o.during, .5) + row('After Jan 3', o.after, 1) + '</table></div>' +
+      '<p class="small faint">"As counted" halves the holiday days, the way your plan does.</p>' +
       (few ? '<p class="note">Only ' + few + ' active day' + (few > 1 ? 's' : '') + ' to go on so far, so treat this as a first look and run it again in a few days.</p>' : '') +
       '<p class="small faint">100 = ' + (o.before.per ? 'your average active day in the 30 days before the offer' : 'your first period with logs') + '. December 21 and January 3 are left out because both rates applied on those days. A day still in progress pulls its average down.</p></div>' +
-      '<div class="slide"><div class="k">What uses the most in these logs</div><div class="bars">' + top + '</div><p class="small faint">Share of all usage on disk. These can overlap.</p>' +
+      '<div class="slide"><div class="k">What uses the most in ' + (sample ? 'this example' : 'these logs') + '</div><div class="bars">' + top + '</div><p class="small faint">Share of all usage on disk. These can overlap.</p>' +
       '<div class="actions"><a class="btn" href="https://buy.stripe.com/9B67sN4NG6gx1yi1PJbsc0b" target="_blank" rel="noopener">See the exact sessions and fixes · $9</a><a class="btn ghost" href="https://novastudio1shop-source.github.io/agent-wrapped/">Free full overview</a></div></div>';
     $('out').scrollIntoView();
   }
@@ -804,6 +807,13 @@ td,th{font-size:15px}
     for (; ;) { var b = await new Promise(function (x, y) { rd.readEntries(x, y); }); if (!b.length) break; for (var i = 0; i < b.length; i++) await walk(b[i], pre + en.name + '/', out); }
   }
   $('lead').textContent = Date.now() < END ? 'Until January 3, 4pm PT, most paid plans count usage at half rate. Compare your own use before and during the offer, and see what to expect when it ends.' : 'The holiday offer ended January 3, so the same work now fills your bar twice as fast as it did during the offer. Compare your own use before, during and after it.';
+  $('sample').onclick = function (e) {
+    e.preventDefault();
+    var tl = { ts: [], cost: [] };
+    function add(from, n, c) { for (var i = 0; i < n; i++) { tl.ts.push(from + i * 864e5); tl.cost.push(c); } }
+    add(Date.UTC(2026, 11, 7, 18), 11, 10); add(Date.UTC(2026, 11, 22, 18), 9, 19); add(Date.UTC(2027, 0, 5, 18), 4, 16);
+    show({ timeline: tl, totals: { cost: 345 }, leaks: [{ title: 'Oversized context', amount: 100 }, { title: 'Cache rebuilds', amount: 62 }, { title: 'Subagent startup tax', amount: 31 }] }, Date.UTC(2027, 0, 8, 20), true);
+  };
   $('choose').onclick = function () { $('pick').click(); };
   $('pick').onchange = function () { var l = Array.prototype.map.call($('pick').files, function (f) { return { path: f.webkitRelativePath || f.name, file: f }; }); $('pick').value = ''; analyze(l); };
   document.addEventListener('dragover', function (e) { e.preventDefault(); $('drop').classList.add('over'); });
